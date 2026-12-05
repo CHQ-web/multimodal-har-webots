@@ -217,6 +217,42 @@ Results in `results/challenge_history_v2/`. The predeclared positive weight grid
 
 D-v2 1080 had 245 history-supported track/frame instances, of which 158 had assigned clusters, with 76 selected low matches receiving nonzero LiDAR correction across development data. It changed one training-frame assignment relative to H but none on validation. For nonzero Lidar correction candidate pairs, median reliability at 1080 beams was 0.214 and median absolute similarity correction 0.008. H accounts for the small observed validation improvement; the additional LiDAR term has not demonstrated benefit beyond H on validation. Do not claim a held-out or statistically significant improvement. The next geometry investigation should examine sensor-specific residual calibration and ambiguity-aware joint association, not simply increase the LiDAR weight until a desired score appears. New held-out challenge scenes remain reserved.
 
+## Expanded GCN-TCN training (2026-12-05)
+
+`build_expanded_gcn_dataset.py` uses the original A visual tracks/skeletons and the cached challenge A observations, with GT only as training label supervision. Three resolution siblings are deduplicated by using the 360-beam representative; no LiDAR or GT features enter GCN-TCN. Preserve 32-frame windows, six valid joints in at least 24 frames, at least 24 consistent identity/activity label frames, final-frame label, and no track gaps or mixed identity/activity labels. Training stride decreases from 16 to 8 to admit additional overlapping windows; validation stride stays 16, and the 34 prior validation windows are reproduced. This increases windows, not independent scene count.
+
+In the existing PyCharm `experiments` project, run these scripts with the same `.venv` interpreter (CUDA PyTorch):
+
+```powershell
+.\.venv\Scripts\python.exe build_expanded_gcn_dataset.py
+.\.venv\Scripts\python.exe train_expanded_gcn_tcn.py --smoke-test
+.\.venv\Scripts\python.exe train_expanded_gcn_tcn.py
+```
+
+The expanded dataset directory is `results/training_dataset_expanded_v2/`; the trained run is `results/training/expanded_v2_20261205_231522_562283/`. Creation refuses to overwrite an existing dataset/run. The dataset audit, summary and feature checksums are saved alongside the tensors. The original baseline checkpoint, trainer and dataset stay intact. New training uses the same 64,995-parameter architecture, seed 2026, AdamW, class-weighted cross-entropy, batch 8, LR 0.001 and early stopping; the class weights are computed using training labels only. Model selection uses pooled validation macro-F1 then weighted loss, as previously.
+
+| Split/domain | Windows | Walking | Standing | Sitting |
+| --- | ---: | ---: | ---: | ---: |
+| Original train (stride 8) | 101 | 65 | 18 | 18 |
+| Challenge train (stride 8) | 32 | 32 | 0 | 0 |
+| All train | 133 | 97 | 18 | 18 |
+| Original validation (stride 16) | 34 | 24 | 5 | 5 |
+| Challenge validation (stride 16) | 10 | 10 | 0 | 0 |
+| All validation | 44 | 34 | 5 | 5 |
+
+The challenge training windows rejected 63 track-gap, 78 pose-coverage, 19 mixed identity/label and 3 label-coverage candidates. Notably no hard-scene standing/sitting window passed; do not fabricate them or claim three-class challenge classification from walking-only windows. The new best epoch was 18, early stopping at epoch 28, training time 54.43 s, PyTorch peak allocated memory 22.20 MiB. The new checkpoint SHA-256 is `4a183a48d6ef8f0462884a6c5d57b35243f39656c121029bfa56871d1b295604`.
+
+| Identical validation window evaluation | Original checkpoint | Expanded checkpoint |
+| --- | ---: | ---: |
+| Pooled accuracy (44 windows) | 63.64% | 95.45% |
+| Pooled Macro-F1 | 64.74% | 92.93% |
+| Original domain accuracy (34 windows) | 76.47% | 100.00% |
+| Challenge walking-only accuracy (10 windows) | 20.00% | 80.00% |
+
+The expanded checkpoint recognized 32/34 walking, 5/5 standing and 5/5 sitting in the pooled quality-filtered validation windows. Validation samples overlap within scene; no held-out generalization or statistically significant benefit is claimed.
+
+To separate classifier improvement from missed observations, `evaluate_expanded_gcn_validation.py --run-dir results/training/expanded_v2_20261205_231522_562283` reuses fixed A/B/D3 challenge validation tracks and skeletons. Coverage-aware macro-F1 increased from 4.13% to 13.14% (A), 4.03% to 13.06% (B), and 3.93% to 13.04% (D3). On A, only 177/887 eligible person-frames have a matched action prediction; coverage 19.95% is unchanged. Standing and sitting coverage-aware recall remains zero in the challenge validation replay, so the remaining bottleneck is track continuity and valid posture observations. This is a validation-only classifier comparison, not the final fusion evaluation. Use the new candidate checkpoint consistently across methods in any later experiment after a new protocol has been frozen; retain the old checkpoint for prior comparisons.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

@@ -29,6 +29,12 @@ This log records implemented changes and observed results, not projected improve
 - Added history-assisted ground prediction, projected anisotropic covariance, one-to-one track-to-LiDAR cluster assignment and reliability-gated signed corrections. High-confidence first pass and original raw-IoU eligibility stay unchanged. Added H (history/uncertainty only), three D-v2 resolutions, unit tests and independent receipt-checked TrackEval evaluation.
 - Train-only weight selection: history 0.60, LiDAR 0.30. Zero weights exactly reproduce B on nine development families. Validation H and all D-v2 resolutions: HOTA 57.44%, IDF1 69.37%, IDSW 25; old D3 57.35%, 69.21%, 27. Pooled D-v2 1080 IDF1 64.36%, IDSW 66. One training-frame LiDAR-specific decision change, zero validation changes relative to H. Incremental LiDAR effect remains limited; no new test inference.
 
+### Expanded GCN-TCN training
+
+- Built a new 133-train/44-validation window dataset from original and challenge A outputs, with original pose/label quality thresholds and 8/16 train/val stride. Challenge adds 32 training and 10 validation walking windows, no standing/sitting window; audit rejects occluded, discontinuous or mixed-identity windows. No duplicate resolution siblings, pilot or test data.
+- Trained same 64,995-parameter GCN-TCN on CUDA, selected epoch 18 (early stop epoch 28). Old/new on the identical 44 validation windows: accuracy 63.64/95.45%, macro-F1 64.74/92.93%; challenge walking-only accuracy 20/80%. New checkpoint remains separate from the frozen original.
+- Replayed fixed A/B/D3 challenge validation with the new classifier: coverage-aware macro-F1 from 4.13/4.03/3.93% to 13.14/13.06/13.04%, respectively. Coverage unchanged (~20%); difficult standing/sitting recall remains zero. Preserve this observation bottleneck and new held-out split.
+
 ## 2026-12-02 — Frozen classifier and association comparison
 
 - Trained the 64,995-parameter GCN-TCN: 59 training and 34 validation windows; best epoch 17, validation macro-F1 78.52% (quality-filtered windows).
