@@ -188,6 +188,35 @@ These are pooled **development** scores, not held-out generalization. Validation
 
 Next: examine improved uncertainty-aware geometry and matching at the development stage, audit identity ambiguity, build new labeled training windows, choose configurations with the new validation split, and only then freeze a final protocol for the three new held-out families. No timing measured here is end-to-end FPS; the instrumented tracker timing excludes preprocessing, clustering and inference. Response delay remains unmeasurable without within-sequence transition annotations.
 
+## D-v2: history-assisted and uncertainty-aware spatial association
+
+This version is separate from the frozen A/B/C/D methods. `history_lidar_association.py` implements a causal robust constant-velocity estimate from up to eight recent high-confidence track footpoints (confidence >= 0.6; at least three samples, no more than 12 frames since the most recent sample). A component-wise median slope estimate, bounded speed, median residual and elapsed-frame uncertainty suppress unreliable history. Each low-confidence box uses an anisotropic image-plane uncertainty estimate that grows with lower score and relative height truncation. A numerical camera-ray Jacobian propagates it into a 2D ground-plane covariance. The resulting Mahalanobis compatibility is attenuated when the visual covariance is broad.
+
+Instead of assigning a cluster to a detection before considering tracks, D-v2 assigns clusters one-to-one to the track-history references; tracks already matched in the unchanged high-confidence pass reserve their supported clusters. Cluster reliability combines point support, previous-scan consistency, track-prediction innovation, ambiguity between track references, and history quality. The second-pass similarity is `S_B + lambda_h * q_h * q_v * s_h + lambda_l * r_l * q_v * s_l`, with each signed compatibility `s = 2 exp(-d_M^2/2)-1`, bounded by [-1,1]. Only raw-IoU-eligible pairs can receive a correction; absent or unreliable LiDAR falls back to the history term. H is the history/uncertainty-only control with zero LiDAR weight. This is a proposed heuristic uncertainty model, not a calibrated probability distribution.
+
+```powershell
+.\.venv\Scripts\python.exe test_history_lidar_association.py
+.\.venv\Scripts\python.exe run_history_lidar_v2.py develop
+.\.venv-metrics\Scripts\python.exe evaluate_history_lidar_v2.py
+```
+
+Results in `results/challenge_history_v2/`. The predeclared positive weight grid (0.05, 0.15, 0.30, 0.60) is searched on six training families only, by pooled IoU-0.5 IDF1 with smaller-weight tie-break. Select history weight first, then LiDAR weight at 1080 beams. Selected weights were 0.60 and 0.30 respectively; the validation families were loaded after selection was recorded. Use `run_history_lidar_v2.py replay` to reproduce the selection without retuning. The original frozen visual confidence penalty and 0.8 m gate remain unchanged. Zero weights reproduce B trajectories exactly for all nine development families. Unit tests check causal history, uncertainty inflation and exclusive cluster assignment.
+
+### Validation and pooled development results
+
+| Group | Validation HOTA | Validation IDF1 | Validation IDSW | Pooled development IDF1 | Pooled development IDSW |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 55.98% | 67.13% | 28 | 62.90% | 71 |
+| B | 57.42% | 69.21% | 25 | 63.48% | 65 |
+| C3 | 57.35% | 69.21% | 27 | 63.46% | 67 |
+| D3 | 57.35% | 69.21% | 27 | 63.48% | 67 |
+| H | 57.44% | 69.37% | 25 | 64.33% | 68 |
+| D-v2 360 | 57.44% | 69.37% | 25 | 64.33% | 68 |
+| D-v2 720 | 57.44% | 69.37% | 25 | 64.33% | 68 |
+| D-v2 1080 | 57.44% | 69.37% | 25 | 64.36% | 66 |
+
+D-v2 1080 had 245 history-supported track/frame instances, of which 158 had assigned clusters, with 76 selected low matches receiving nonzero LiDAR correction across development data. It changed one training-frame assignment relative to H but none on validation. For nonzero Lidar correction candidate pairs, median reliability at 1080 beams was 0.214 and median absolute similarity correction 0.008. H accounts for the small observed validation improvement; the additional LiDAR term has not demonstrated benefit beyond H on validation. Do not claim a held-out or statistically significant improvement. The next geometry investigation should examine sensor-specific residual calibration and ambiguity-aware joint association, not simply increase the LiDAR weight until a desired score appears. New held-out challenge scenes remain reserved.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

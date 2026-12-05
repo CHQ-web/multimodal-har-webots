@@ -24,6 +24,11 @@ This log records implemented changes and observed results, not projected improve
 - Observed 6,377 detections, 3,204 low-confidence detections, and 1,783 poses. A had 502 active second-pass frames (248 with multiple remaining tracks) compared with 11 active frames and no multi-track frame in the prior development diagnosis. D3 received 419 eligible LiDAR detections, 66 selected low matches with a nonzero cost, and changed four same-state visual-only assignments.
 - Pooled development A/B/D3 HOTA: 54.37/54.95/54.91%; IDF1: 62.90/63.48/63.48%; IDSW: 71/65/67. D does not outperform B on identity metrics; C2 reduces IDF1 relative to B. Matched action coverage remains about 22%; A misses 2,080 of 2,664 eligible person-frames, and standing/sitting recall is zero. Retain negative results; refine on development data and separately address training coverage prior to final held-out evaluation.
 
+### D-v2 — Causal history and visual spatial uncertainty
+
+- Added history-assisted ground prediction, projected anisotropic covariance, one-to-one track-to-LiDAR cluster assignment and reliability-gated signed corrections. High-confidence first pass and original raw-IoU eligibility stay unchanged. Added H (history/uncertainty only), three D-v2 resolutions, unit tests and independent receipt-checked TrackEval evaluation.
+- Train-only weight selection: history 0.60, LiDAR 0.30. Zero weights exactly reproduce B on nine development families. Validation H and all D-v2 resolutions: HOTA 57.44%, IDF1 69.37%, IDSW 25; old D3 57.35%, 69.21%, 27. Pooled D-v2 1080 IDF1 64.36%, IDSW 66. One training-frame LiDAR-specific decision change, zero validation changes relative to H. Incremental LiDAR effect remains limited; no new test inference.
+
 ## 2026-12-02 — Frozen classifier and association comparison
 
 - Trained the 64,995-parameter GCN-TCN: 59 training and 34 validation windows; best epoch 17, validation macro-F1 78.52% (quality-filtered windows).
