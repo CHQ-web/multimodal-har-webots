@@ -1,0 +1,122 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+
+WorldInfo { basicTimeStep 10 randomSeed 20350101 }
+Viewpoint { orientation 0.306893 -0.290233 -0.906411 4.64817 position 0 -12 9 }
+TexturedBackground { }
+TexturedBackgroundLight { }
+RectangleArena { floorSize 11.206715 13.631 wallHeight 2.5 wallThickness 0.1 }
+DEF PERSON1 Pedestrian {
+  name "P001"
+  translation -2.1051325 0.21977568 1.27
+  rotation 0 0 1 0
+  shirtColor 0.87843137 0.69411765 0.1372549
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-2.10513 0.219776, 1.81091 0.219776"
+    "--speed=0.92151"
+  ]
+}
+DEF PERSON2 Pedestrian {
+  name "P002"
+  translation 2.118004 0.96977568 1.27
+  rotation 0 0 1 3.1415927
+  shirtColor 0.82352941 0.30588235 0.16862745
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=2.118 0.969776, -2.33803 0.969776"
+    "--speed=1.05651"
+  ]
+}
+DEF PERSON3 Pedestrian {
+  name "P003"
+  translation -1.0414151 2.3197757 1.27
+  rotation 0 0 1 0
+  shirtColor 0.31372549 0.68627451 0.25490196
+  controller "<none>"
+}
+DEF PERSON4 Pedestrian {
+  name "P004"
+  translation 1.3704862 2.4697757 0.81
+  rotation 0 0 1 0
+  shirtColor 0.16862745 0.45882353 0.82352941
+  controller "dataset_pose"
+  controllerArgs [ "sitting" ]
+}
+Solid { translation 1.2504862 2.4697757 0.435 name "furniture_00"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.52 0.55 0.08 }
+  } ]
+}
+Solid { translation 0.99048621 2.4697757 0.72 name "furniture_01"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.07 0.55 0.52 }
+  } ]
+}
+Solid { translation 1.0504862 2.2597757 0.2 name "furniture_02"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.0504862 2.6797757 0.2 name "furniture_03"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.4504862 2.2597757 0.2 name "furniture_04"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.4504862 2.6797757 0.2 name "furniture_05"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation -0.87488207 -1.0302243 0.57 name "furniture_06"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.35 0.4 0.44 roughness 1 metalness 0 }
+    geometry Box { size 0.83 0.38 1.14 }
+  } ]
+}
+Solid { translation 0.78389217 -1.3302243 0.6 name "furniture_07"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.45 0.4 0.34 roughness 1 metalness 0 }
+    geometry Box { size 0.78 0.42 1.2 }
+  } ]
+}
+Solid { translation 3.5 2.7697757 0.5 name "furniture_08"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.42 0.47 0.51 roughness 1 metalness 0 }
+    geometry Box { size 0.7 0.65 1 }
+  } ]
+}
+Robot { name "Dataset_Sensor_Station" supervisor TRUE controller "capture_dataset"
+  controllerArgs [ "challenge_train_partial_occlusion_001_r1080" ]
+  children [
+    DEF RGB_CAMERA Camera {
+      translation -0.024178239 -5.77 1.2875039
+      rotation 0 0 1 1.5707963268
+      name "camera"
+      width 1280 height 720 fieldOfView 1.1
+      recognition Recognition { segmentation TRUE occlusion 2 frameThickness 0 }
+    }
+    DEF LASER Lidar {
+      translation 1.7362942 -5.03 0.75885524
+      name "lidar"
+      horizontalResolution 1080
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+  ]
+}

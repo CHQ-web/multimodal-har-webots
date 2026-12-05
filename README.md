@@ -7,7 +7,8 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 - Implemented detection, tracking, pose extraction/association, Webots synchronized RGB/2D LiDAR capture, structural QA, labeled windows and GCN-TCN training.
 - A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.
 - Development-set diagnosis completed: 1,800 frames, 299 low-confidence boxes, 42 with remaining tracks, 15 eligible LiDAR associations, and 4 matched detections with a nonzero LiDAR cost. None of the 11 active second-pass frames had multiple remaining tracks.
-- Next: independently split challenge scenarios with severe partial occlusion, multi-person ambiguity, sensor-resolution comparisons and degraded/missing LiDAR. Preserve the frozen first test and tune only on development data.
+- Challenge extension captured and structurally validated: 12 independent families, 36 paired resolution-specific captures, 1,200 distinct RGB frames, 5,200 distinct actor-frame labels, and 2,592,000 scan beam slots (360/720/1080 native beams). Development-only nearby-cluster coverage improves from 48.38% to 68.58% and 73.64%; this is a geometry proxy, not tracking accuracy.
+- Next: reuse one cached visual inference per family and evaluate ABCD second-pass activation, identity metrics and runtime across paired resolutions. Preserve the frozen first test and reserve the new challenge test for a separately frozen evaluation.
 
 ## Documentation
 

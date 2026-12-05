@@ -8,8 +8,10 @@ import json
 import math
 from pathlib import Path
 import random
+import shutil
 import sys
 import traceback
+from contextlib import ExitStack
 
 import cv2
 import numpy as np
@@ -57,11 +59,38 @@ def sha256(path):
     return h.hexdigest()
 
 
+def write_scan(writer, sensor, beams, config, rng, frame, timestamp, full_drop):
+    points = sensor.getPointCloud()
+    if len(points) != beams:
+        raise RuntimeError(f"Expected {beams} scan points, got {len(points)}")
+    valid_returns = 0
+    for beam, point in enumerate(points):
+        xyz = np.array([point.x, point.y, point.z], dtype=float)
+        valid = np.isfinite(xyz).all() and frame not in full_drop
+        if valid and rng.random() < config["dropout"]["random_probability"]:
+            valid = False
+        if valid:
+            distance = float(np.linalg.norm(xyz))
+            noise = config["dropout"]["range_noise_std_m"]
+            if noise and distance > 0:
+                measured = max(0.05, distance + rng.gauss(0, noise))
+                xyz *= measured / distance
+                distance = measured
+            valid_returns += 1
+            writer.writerow([frame, timestamp, beam, distance, *xyz, 1])
+        else:
+            writer.writerow([frame, timestamp, beam, "", "", "", "", 0])
+    return valid_returns
+
+
 def capture(robot):
     scene_name = sys.argv[1]
-    config_path = ROOT / "webots/scenarios" / f"{scene_name}.json"
+    # Challenge scenes are isolated from the original frozen manifest/captures.
+    challenge = scene_name.startswith("challenge_")
+    paired = challenge and len(sys.argv) > 2 and sys.argv[2] == "paired"
+    config_path = ROOT / ("webots/challenge_scenarios" if challenge else "webots/scenarios") / f"{scene_name}.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    out = ROOT / "data/simulation" / scene_name
+    out = ROOT / ("data/challenge_simulation" if challenge else "data/simulation") / scene_name
     if out.exists():
         raise FileExistsError(f"Refusing to overwrite captured sequence: {out}")
     rgb_dir, mask_dir = out / "rgb", out / "masks"
@@ -112,7 +141,41 @@ def capture(robot):
         "status": "pilot" if config["split"] == "pilot" else "candidate_dataset_requires_QA",
         "scenario_config_sha256": sha256(config_path),
     }
+    if challenge:
+        metadata["mask_schema"] = "0 background; actor mask IDs are defined in actors; visible boxes are exclusive at x2/y2"
+        metadata["resolution_family"] = config["resolution_family"]
+        metadata["sensor_condition"] = config["sensor_condition"]
+        if paired:
+            metadata["capture_mode"] = "simultaneous_native_lidar_resolutions"
+        # Check actual sensor setting rather than trusting only the config.
+        if lidar.getHorizontalResolution() != beams:
+            raise RuntimeError("Challenge LiDAR horizontal resolution disagrees with config")
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
+    extras = []
+    if paired:
+        if beams != 360:
+            raise RuntimeError("Paired capture must start with 360-beam config")
+        for res in (720, 1080):
+            name = f'{config["resolution_family"]}_r{res:04d}'
+            cfg_path = config_path.with_name(f"{name}.json")
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if {k:v for k,v in cfg.items() if k not in ("scene", "lidar_beams")} != {k:v for k,v in config.items() if k not in ("scene", "lidar_beams")}:
+                raise RuntimeError("Paired scene config differs beyond resolution")
+            folder = out.parent / name
+            if folder.exists():
+                raise FileExistsError(f"Refusing to overwrite paired sequence: {folder}")
+            sensor = robot.getDevice(f"lidar_{res}")
+            node = robot.getFromDef(f"LASER_R{res}")
+            if sensor is None or node is None or sensor.getHorizontalResolution() != res:
+                raise RuntimeError("Paired sensor missing or wrong beam count")
+            sensor.enable(period); sensor.enablePointCloud()
+            if not np.allclose(node.getPosition(), lidar_node.getPosition()) or not np.allclose(node.getOrientation(), lidar_node.getOrientation()):
+                raise RuntimeError("Paired sensor pose mismatch")
+            folder.mkdir()
+            sibling_meta = dict(metadata, scene=name, lidar_resolution=res, scenario_config_sha256=sha256(cfg_path))
+            (folder / "metadata.json").write_text(json.dumps(sibling_meta, indent=2), encoding="utf-8")
+            extras.append({"folder":folder,"sensor":sensor,"config":cfg,"beams":res,"rng":random.Random(cfg["seed"]),"valid_returns":0})
 
     writer = cv2.VideoWriter(str(out / "video.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), config["fps"], (width, height))
     if not writer.isOpened():
@@ -123,12 +186,14 @@ def capture(robot):
     valid_returns = 0
 
     try:
-        with (out / "lidar.csv").open("w", newline="", encoding="utf-8") as lf, (
+        with ExitStack() as extra_stack, (out / "lidar.csv").open("w", newline="", encoding="utf-8") as lf, (
             out / "ground_truth.csv"
         ).open("w", newline="", encoding="utf-8") as gf, (
             out / "joints_gt.csv"
         ).open("w", newline="", encoding="utf-8") as jf:
             lw = write_csv(lf, ["frame", "timestamp", "beam", "distance", "x", "y", "z", "valid"])
+            for extra in extras:
+                extra["writer"] = write_csv(extra_stack.enter_context((extra["folder"] / "lidar.csv").open("w", newline="", encoding="utf-8")), ["frame", "timestamp", "beam", "distance", "x", "y", "z", "valid"])
             gw = write_csv(gf, ["frame", "timestamp", "person_id", "activity", "label", "x", "y", "z",
                                  "x1", "y1", "x2", "y2", "visible_pixels", "visible"])
             jw = write_csv(jf, ["frame", "timestamp", "person_id", "joint_id", "joint_name",
@@ -158,25 +223,9 @@ def capture(robot):
                     raise RuntimeError("Instance mask save failed")
 
                 # One observed point per beam. Dropouts keep beam indices and mark valid=0.
-                point_cloud = lidar.getPointCloud()
-                if len(point_cloud) != beams:
-                    raise RuntimeError(f"Expected {beams} scan points, got {len(point_cloud)}")
-                for beam, point in enumerate(point_cloud):
-                    xyz = np.array([point.x, point.y, point.z], dtype=float)
-                    valid = np.isfinite(xyz).all() and frame not in full_drop
-                    if valid and rng.random() < config["dropout"]["random_probability"]:
-                        valid = False
-                    if valid:
-                        distance = float(np.linalg.norm(xyz))
-                        noise = config["dropout"]["range_noise_std_m"]
-                        if noise and distance > 0:
-                            measured = max(0.05, distance + rng.gauss(0, noise))
-                            xyz *= measured / distance
-                            distance = measured
-                        valid_returns += 1
-                        lw.writerow([frame, timestamp, beam, distance, *xyz, 1])
-                    else:
-                        lw.writerow([frame, timestamp, beam, "", "", "", "", 0])
+                valid_returns += write_scan(lw, lidar, beams, config, rng, frame, timestamp, full_drop)
+                for extra in extras:
+                    extra["valid_returns"] += write_scan(extra["writer"],extra["sensor"],extra["beams"],extra["config"],extra["rng"],frame,timestamp,full_drop)
 
                 for spec, node, parts in actors:
                     own = mask == spec["mask_id"]
@@ -215,6 +264,18 @@ def capture(robot):
 
     if sampled != frames or visible_actor_frames == 0:
         raise RuntimeError(f"Incomplete capture or no verified actor masks: {sampled}, {visible_actor_frames}")
+    for extra in extras:
+        folder = extra["folder"]
+        # Copy unchanged observations so each resolution is self-contained.
+        for name in ("rgb", "masks"):
+            shutil.copytree(out / name, folder / name)
+        for name in ("video.mp4", "ground_truth.csv", "joints_gt.csv"):
+            shutil.copy2(out / name, folder / name)
+        sibling_summary = {
+            "scene":extra["config"]["scene"],"split":config["split"],"frames":sampled,"actors":len(actors),
+            "visible_actor_frames":visible_actor_frames,"lidar_rows":sampled*extra["beams"],"valid_lidar_returns":extra["valid_returns"],
+            "sha256":{name:sha256(folder/name) for name in ("metadata.json","video.mp4","lidar.csv","ground_truth.csv","joints_gt.csv")}}
+        (folder / "capture_summary.json").write_text(json.dumps(sibling_summary, indent=2), encoding="utf-8")
     summary = {
         "scene": scene_name, "split": config["split"], "frames": sampled,
         "actors": len(actors), "visible_actor_frames": visible_actor_frames,

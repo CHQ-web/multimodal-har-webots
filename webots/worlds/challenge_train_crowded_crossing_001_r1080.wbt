@@ -1,0 +1,117 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+
+WorldInfo { basicTimeStep 10 randomSeed 20350001 }
+Viewpoint { orientation 0.306893 -0.290233 -0.906411 4.64817 position 0 -12 9 }
+TexturedBackground { }
+TexturedBackgroundLight { }
+RectangleArena { floorSize 11.19899 13.365158 wallHeight 2.5 wallThickness 0.1 }
+DEF PERSON1 Pedestrian {
+  name "P001"
+  translation -1.9318357 0.00059557288 1.27
+  rotation 0 0 1 0
+  shirtColor 0.16862745 0.45882353 0.82352941
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-1.93184 0.000595573, 2.65461 0.000595573"
+    "--speed=1.08911"
+  ]
+}
+DEF PERSON2 Pedestrian {
+  name "P002"
+  translation 1.9483416 0.66059557 1.27
+  rotation 0 0 1 3.1415927
+  shirtColor 0.82352941 0.30588235 0.16862745
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=1.94834 0.660596, -1.74705 0.660596"
+    "--speed=0.866348"
+  ]
+}
+DEF PERSON3 Pedestrian {
+  name "P003"
+  translation 2.0014916 1.3205956 1.27
+  rotation 0 0 1 3.1415927
+  shirtColor 0.87843137 0.69411765 0.1372549
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=2.00149 1.3206, -2.70716 1.3206"
+    "--speed=1.11966"
+  ]
+}
+DEF PERSON4 Pedestrian {
+  name "P004"
+  translation -1.9962235 1.9805956 1.27
+  rotation 0 0 1 0
+  shirtColor 0.61568627 0.29411765 0.7254902
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-1.99622 1.9806, 1.95778 1.9806"
+    "--speed=0.931002"
+  ]
+}
+Solid { translation 2.58 2.4505956 0.435 name "furniture_00"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.52 0.55 0.08 }
+  } ]
+}
+Solid { translation 2.32 2.4505956 0.72 name "furniture_01"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.07 0.55 0.52 }
+  } ]
+}
+Solid { translation 2.38 2.2405956 0.2 name "furniture_02"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 2.38 2.6605956 0.2 name "furniture_03"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 2.78 2.2405956 0.2 name "furniture_04"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 2.78 2.6605956 0.2 name "furniture_05"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 3.5 2.6505956 0.5 name "furniture_06"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.42 0.47 0.51 roughness 1 metalness 0 }
+    geometry Box { size 0.7 0.65 1 }
+  } ]
+}
+Robot { name "Dataset_Sensor_Station" supervisor TRUE controller "capture_dataset"
+  controllerArgs [ "challenge_train_crowded_crossing_001_r1080" ]
+  children [
+    DEF RGB_CAMERA Camera {
+      translation 0.13332278 -5.77 1.2554095
+      rotation 0 0 1 1.5707963268
+      name "camera"
+      width 1280 height 720 fieldOfView 1.1
+      recognition Recognition { segmentation TRUE occlusion 2 frameThickness 0 }
+    }
+    DEF LASER Lidar {
+      translation 1.63866 -5.03 0.81280553
+      name "lidar"
+      horizontalResolution 1080
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+  ]
+}

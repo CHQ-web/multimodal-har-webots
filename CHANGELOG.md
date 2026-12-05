@@ -11,6 +11,13 @@ This log records implemented changes and observed results, not projected improve
 - Added repository version control, scope exclusions and updated experiment documentation. Generated data and results remain local.
 - Next: expand independently split challenge scenes and evaluate scan resolution/placement on development data only.
 
+### 2026-12-05 — Challenge dataset and resolution pairing
+
+- Implemented independent scenario generator, capture/QA runner and paired-resolution summarizer. Added 36 scene configurations (12 families × 3 resolutions) and 12 simultaneous-sensor worlds; verified identical visual observations within families and separate split seeds. The controller captures three native LiDAR resolutions simultaneously after the first verified standalone triplet, avoiding repeated RGB rendering.
+- Captured and structurally validated all 36 new samples: 18 train, 9 validation, 9 held-out; 1,200 distinct RGB frames, 5,200 distinct actor-frame labels, 2,592,000 scan beam slots. No original manifest changes; new test scenes reserved for future inference.
+- Development-only nearby-cluster coverage: 48.38%, 68.58%, 73.64% at 360/720/1080 beams. Degraded coverage: 29.01%, 50.88%, 57.95%; matched cluster support averaged 2.71, 4.20 and 5.80 points overall. These are geometry proxies rather than final tracker metrics.
+- Added design unit tests, updated research protocol, dataset and README docs. Next: run shared visual extraction on independent development families and compare second-pass activation/identity metrics by resolution without retraining or using new held-out results for parameter selection.
+
 ## 2026-12-02 — Frozen classifier and association comparison
 
 - Trained the 64,995-parameter GCN-TCN: 59 training and 34 validation windows; best epoch 17, validation macro-F1 78.52% (quality-filtered windows).

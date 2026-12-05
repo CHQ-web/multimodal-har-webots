@@ -116,6 +116,45 @@ The 5 December 2026 run (`run_20261205_215755_963003`) observed 299 low detectio
 
 Next experiment: independently generated multi-person partial-occlusion layouts with multiple unresolved tracks, and a development-only scan-resolution/placement comparison (e.g. 360, 720, 1080 beams). Investigate occluded/truncated footpoint uncertainty and duplicate-detection conflicts without changing frozen A/B/C/D. Keep the first held-out comparison intact; predefine an additional challenge split and report both association activation and performance.
 
+## Independent challenge extension
+
+The challenge generator plans six training, three validation and three held-out families. Three resolution siblings per family use 360/720/1080 native 2D LiDAR beams, 25 FPS, 1280x720 RGB and 100 synchronized frames. Crowded crossing uses four walking actors; partial occlusion uses two walkers plus standing and sitting actors; degraded LiDAR uses three walkers plus standing and sitting actors, with 22% random beam dropout, range noise SD 0.02 m and frames 44–56 fully missing. All scenario types use independent motion/layout seeds and the three resolution siblings stay in one split. They are paired observations, not three independent videos. For the first family independent captures were checked for exact RGB, masks and GT equivalence. The simultaneous-sensor world option captures three actual Webots sensors in one run and copies identical RGB and GT observations into each resolution directory; scans are separate and measured at their native resolution.
+
+```powershell
+.\.venv\Scripts\python.exe generate_challenge_dataset.py
+.\.venv\Scripts\python.exe run_challenge_dataset.py
+.\.venv\Scripts\python.exe summarize_challenge_dataset.py
+```
+
+`webots/challenge_scenarios/` contains the new separate scene configurations and `webots/worlds/challenge_*.wbt` contains single-resolution and simultaneous-sensor worlds. Captures live in `data/challenge_simulation/` with a separate `challenge_manifest.json`; the original `data/simulation/dataset_manifest.json` is never rewritten by the challenge launcher. The launcher skips validated captures and preserves partial captures. The summarizer verifies checksums, split integrity, identical GT and decoded RGB/mask pixels across resolution siblings, and computes actor-near-cluster coverage on train/validation only. A 0.8 m gate and the existing cluster parameters are held constant in the coverage diagnostic. A nearby cluster may be an environmental object, so the coverage result is a sensor geometry proxy only. The held-out samples undergo structural pairing/QA, not tracker inference.
+
+Generate only one split using `--split train`, `--split validation` or `--split test`; capture selected scenes using `--scene` or `--resolution`, and summarize the development families before held-out capture using `--development-only`.
+
+### Development-resolution geometry results (2026-12-05)
+
+All nine train/validation families passed exact paired-observation checks, including identical raw RGB and mask pixels, GT boxes and joint CSVs. With frozen geometry settings (0.35 m segmentation gap, at least 2 points, at most 1.2 m span, 0.8 m matching gate), 3,851 visible actor-frames per resolution were assessed via one-to-one nearby cluster matching to simulator actor centres.
+
+| Native beams | Overall coverage | Clean coverage | Degraded coverage | Mean points per matched cluster (overall) |
+| --- | ---: | ---: | ---: | ---: |
+| 360 | 48.38% | 60.36% | 29.01% | 2.71 |
+| 720 | 68.58% | 79.53% | 50.88% | 4.20 |
+| 1080 | 73.64% | 83.35% | 57.95% | 5.80 |
+
+Higher native scan resolution increases eligible nearby-cluster coverage and cluster support under these fixed conditions; the result is not a tracker or HAR score and does not establish that a detected cluster is a human. The 720-beam setting is a reasonable candidate for a computational-cost trade-off (1080 has 50% more beam slots per frame); runtime and tracking must be measured before choosing a final resolution. The original first-test comparison is unchanged.
+
+### Completed challenge captures (2026-12-05)
+
+All 36 resolution-specific captures completed structural QA. The three resolution siblings repeat the same visual/GT data and must be counted as one independent family.
+
+| Split | Independent families | Resolution-specific captures | Distinct RGB frames | Distinct actor-frame labels | LiDAR beam slots |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 6 | 18 | 600 | 2600 | 1296000 |
+| Validation | 3 | 9 | 300 | 1300 | 648000 |
+| Test | 3 | 9 | 300 | 1300 | 648000 |
+| Total | 12 | 36 | 1200 | 5200 | 2592000 |
+
+Together with the original 24 formal sequences, the dataset now has 36 independent formal motion/layout sequences, 60 resolution-specific formal captures, 3,600 distinct RGB frames, and 8,000 distinct actor-frame labels (excluding the six old pilots). The new held-out families have not been used for detector, tracker, classifier or fusion evaluation. On the nine development families, 473 of 900 distinct frames contain visible-box IoU at least 0.20, all 900 frames have at least three visible actors, and 49 actor-frames are completely invisible. The visibility-drop proxy is not a manually annotated occlusion fraction.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

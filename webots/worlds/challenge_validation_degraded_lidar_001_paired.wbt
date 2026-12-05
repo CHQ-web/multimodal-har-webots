@@ -1,0 +1,147 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+
+WorldInfo { basicTimeStep 10 randomSeed 20360201 }
+Viewpoint { orientation 0.306893 -0.290233 -0.906411 4.64817 position 0 -12 9 }
+TexturedBackground { }
+TexturedBackgroundLight { }
+RectangleArena { floorSize 11.250862 13.632693 wallHeight 2.5 wallThickness 0.1 }
+DEF PERSON1 Pedestrian {
+  name "P001"
+  translation -1.9662025 0.1174902 1.27
+  rotation 0 0 1 0
+  shirtColor 0.61568627 0.29411765 0.7254902
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-1.9662 0.11749, 2.62647 0.11749"
+    "--speed=1.09067"
+  ]
+}
+DEF PERSON2 Pedestrian {
+  name "P002"
+  translation 2.0428447 0.8674902 1.27
+  rotation 0 0 1 3.1415927
+  shirtColor 0.31372549 0.68627451 0.25490196
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=2.04284 0.86749, -1.63392 0.86749"
+    "--speed=0.861692"
+  ]
+}
+DEF PERSON3 Pedestrian {
+  name "P003"
+  translation -2.0466615 1.5774902 1.27
+  rotation 0 0 1 0
+  shirtColor 0.82352941 0.30588235 0.16862745
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-2.04666 1.57749, 2.33039 1.57749"
+    "--speed=1.03676"
+  ]
+}
+DEF PERSON4 Pedestrian {
+  name "P004"
+  translation -1.3101579 2.2174902 1.27
+  rotation 0 0 1 0
+  shirtColor 0.16862745 0.45882353 0.82352941
+  controller "<none>"
+}
+DEF PERSON5 Pedestrian {
+  name "P005"
+  translation 1.3587978 2.3674902 0.81
+  rotation 0 0 1 0
+  shirtColor 0.87843137 0.69411765 0.1372549
+  controller "dataset_pose"
+  controllerArgs [ "sitting" ]
+}
+Solid { translation 1.2387978 2.3674902 0.435 name "furniture_00"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.52 0.55 0.08 }
+  } ]
+}
+Solid { translation 0.97879781 2.3674902 0.72 name "furniture_01"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.07 0.55 0.52 }
+  } ]
+}
+Solid { translation 1.0387978 2.1574902 0.2 name "furniture_02"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.0387978 2.5774902 0.2 name "furniture_03"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.4387978 2.1574902 0.2 name "furniture_04"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 1.4387978 2.5774902 0.2 name "furniture_05"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation -0.70089893 -1.1325098 0.57 name "furniture_06"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.35 0.4 0.44 roughness 1 metalness 0 }
+    geometry Box { size 0.83 0.38 1.14 }
+  } ]
+}
+Solid { translation 0.79646229 -1.4325098 0.6 name "furniture_07"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.45 0.4 0.34 roughness 1 metalness 0 }
+    geometry Box { size 0.78 0.42 1.2 }
+  } ]
+}
+Solid { translation 3.5 2.6674902 0.5 name "furniture_08"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.42 0.47 0.51 roughness 1 metalness 0 }
+    geometry Box { size 0.7 0.65 1 }
+  } ]
+}
+Robot { name "Dataset_Sensor_Station" supervisor TRUE controller "capture_dataset"
+  controllerArgs [ "challenge_validation_degraded_lidar_001_r0360" "paired" ]
+  children [
+    DEF RGB_CAMERA Camera {
+      translation 0.24221953 -5.89 1.238774
+      rotation 0 0 1 1.5707963268
+      name "camera"
+      width 1280 height 720 fieldOfView 1.1
+      recognition Recognition { segmentation TRUE occlusion 2 frameThickness 0 }
+    }
+    DEF LASER Lidar {
+      translation 1.6392145 -5.16 0.76735332
+      name "lidar"
+      horizontalResolution 360
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+    DEF LASER_R720 Lidar {
+      translation 1.6392145 -5.16 0.76735332
+      name "lidar_720"
+      horizontalResolution 720
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+    DEF LASER_R1080 Lidar {
+      translation 1.6392145 -5.16 0.76735332
+      name "lidar_1080"
+      horizontalResolution 1080
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+  ]
+}
