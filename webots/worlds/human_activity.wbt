@@ -1,0 +1,63 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+
+WorldInfo {
+  basicTimeStep 10
+}
+
+TexturedBackground {
+}
+
+TexturedBackgroundLight {
+}
+
+RectangleArena {
+  floorSize 10 12
+  wallHeight 2.5
+  wallThickness 0.1
+}
+
+DEF PERSON1 Pedestrian {
+  translation -2 0 1.27
+  name "P001"
+  controllerArgs [
+    "--trajectory=-2 0, 2 0"
+    "--speed=0.8"
+  ]
+  shirtColor 0.2 0.4 0.8
+}
+
+Robot {
+  name "Sensor_Station"
+  supervisor TRUE
+  controller "capture"
+
+  children [
+    DEF RGB_CAMERA Camera {
+      translation 0 -5 1.2
+      rotation 0 0 1 1.570796
+      name "camera"
+      width 1280
+      height 720
+      fieldOfView 1.1
+    }
+
+    DEF LASER Lidar {
+      translation 1 -4.8 0.75
+      name "lidar"
+      horizontalResolution 360
+      numberOfLayers 1
+      fieldOfView 6.283185
+      verticalFieldOfView 0.1
+      minRange 0.05
+      maxRange 12
+      type "fixed"
+      projection "cylindrical"
+      noise 0
+    }
+  ]
+}

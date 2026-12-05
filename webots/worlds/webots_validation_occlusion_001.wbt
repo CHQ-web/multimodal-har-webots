@@ -1,0 +1,90 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+
+WorldInfo { basicTimeStep 10 }
+Viewpoint { orientation 0.306893 -0.290233 -0.906411 4.64817 position 0 -12 9 }
+TexturedBackground { }
+TexturedBackgroundLight { }
+RectangleArena { floorSize 11.124351 13.355161 wallHeight 2.5 wallThickness 0.1 }
+DEF PERSON1 Pedestrian {
+  name "P001"
+  translation -2.0658823 0.28 1.27
+  rotation 0 0 1 0
+  shirtColor 0.31764706 0.4 0.68235294
+  controller "pedestrian"
+  controllerArgs [
+    "--trajectory=-2.06588 0.28, 2.33412 0.28"
+    "--speed=1.049"
+  ]
+}
+Solid { translation 0 -0.62 0.55 name "furniture_00"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.38 0.38 0.4 roughness 1 metalness 0 }
+    geometry Box { size 0.9 0.4 1.1 }
+  } ]
+}
+Solid { translation -0.53602608 1.94697 0.435 name "furniture_01"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.52 0.55 0.08 }
+  } ]
+}
+Solid { translation -0.79602608 1.94697 0.72 name "furniture_02"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.3 0.26 0.2 roughness 1 metalness 0 }
+    geometry Box { size 0.07 0.55 0.52 }
+  } ]
+}
+Solid { translation -0.73602608 1.73697 0.2 name "furniture_03"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation -0.73602608 2.15697 0.2 name "furniture_04"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation -0.33602608 1.73697 0.2 name "furniture_05"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation -0.33602608 2.15697 0.2 name "furniture_06"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.28 0.23 0.18 roughness 1 metalness 0 }
+    geometry Box { size 0.065 0.065 0.4 }
+  } ]
+}
+Solid { translation 3.2 2.54 0.45 name "furniture_07"
+  children [ Shape {
+    appearance PBRAppearance { baseColor 0.45 0.48 0.52 roughness 1 metalness 0 }
+    geometry Box { size 0.9 0.6 0.9 }
+  } ]
+}
+Robot { name "Dataset_Sensor_Station" supervisor TRUE controller "capture_dataset"
+  controllerArgs [ "webots_validation_occlusion_001" ]
+  children [
+    DEF RGB_CAMERA Camera {
+      translation 0.27401214 -5.36 1.28
+      rotation 0 0 1 1.5707963268
+      name "camera"
+      width 1280 height 720 fieldOfView 1.1
+      recognition Recognition { segmentation TRUE occlusion 2 frameThickness 0 }
+    }
+    DEF LASER Lidar {
+      translation 0.83322221 -5.16 0.85
+      name "lidar"
+      horizontalResolution 360
+      numberOfLayers 1 fieldOfView 6.283185 verticalFieldOfView 0.1
+      minRange 0.05 maxRange 12 type "fixed" projection "cylindrical" noise 0
+    }
+  ]
+}

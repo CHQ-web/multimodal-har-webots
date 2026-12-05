@@ -1,0 +1,2 @@
+# Preserve original Python source bytes: frozen experiment protocols use SHA-256.
+* -text

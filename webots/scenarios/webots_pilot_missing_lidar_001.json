@@ -1,0 +1,80 @@
+{
+  "scene": "webots_pilot_missing_lidar_001",
+  "case": "missing_lidar",
+  "split": "pilot",
+  "seed": 20261702,
+  "frames": 100,
+  "fps": 25,
+  "width": 1280,
+  "height": 720,
+  "actors": [
+    {
+      "id": "P001",
+      "def": "PERSON1",
+      "mask_id": 1,
+      "activity": "Walking",
+      "label": 0,
+      "position": [
+        -2.0,
+        0.0,
+        1.27
+      ],
+      "yaw": 0,
+      "shirt_rgb": [
+        51,
+        102,
+        204
+      ],
+      "speed": 0.85,
+      "target": [
+        2.4000000000000004,
+        0.0
+      ]
+    }
+  ],
+  "objects": [],
+  "room": [
+    10.0,
+    12.0
+  ],
+  "camera_position": [
+    0,
+    -5.0,
+    1.2
+  ],
+  "lidar_position": [
+    1.0,
+    -4.8,
+    0.75
+  ],
+  "lidar_beams": 360,
+  "camera_fov": 1.1,
+  "dropout": {
+    "random_probability": 0.25,
+    "full_scan_frames": [
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ],
+    "range_noise_std_m": 0.015
+  },
+  "motion_family": "pilot_layout_0_replicate_001"
+}

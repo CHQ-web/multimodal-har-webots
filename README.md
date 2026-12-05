@@ -1,0 +1,48 @@
+# Simulation-Based Identity-Consistent Human Activity Recognition
+
+RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
+
+## Current status (2026-12-05)
+
+- Implemented detection, tracking, pose extraction/association, Webots synchronized RGB/2D LiDAR capture, structural QA, labeled windows and GCN-TCN training.
+- A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.
+- Development-set diagnosis completed: 1,800 frames, 299 low-confidence boxes, 42 with remaining tracks, 15 eligible LiDAR associations, and 4 matched detections with a nonzero LiDAR cost. None of the 11 active second-pass frames had multiple remaining tracks.
+- Next: independently split challenge scenarios with severe partial occlusion, multi-person ambiguity, sensor-resolution comparisons and degraded/missing LiDAR. Preserve the frozen first test and tune only on development data.
+
+## Documentation
+
+- [Research protocol](RESEARCH_PROTOCOL.md): experimental conditions, hypotheses, metrics and controls.
+- [Webots dataset and run instructions](WEBOTS_DATASET.md): capture, preprocessing, training, evaluation, and association diagnosis.
+- [Development log](CHANGELOG.md): dated changes and experiment outcomes, including limitations.
+- [Python environment versions](requirements-lock.txt): the original detector environment's installed versions; RTMO and TrackEval use separate local environments as described in the dataset guide.
+
+## 第一阶段：RF-DETR Nano 人物检测基线
+
+目标是在 RTX 4050 Laptop GPU 上验证预训练人物检测器可以运行。此阶段不训练模型，也不评价跟踪或行为识别准确率。
+
+## 输入和输出
+
+- 输入：`data/bus.jpg`，公开演示图片，来源 https://ultralytics.com/images/bus.jpg 。仅用于功能检查，不作为评估数据集。
+- 脚本：`baseline_detector.py`，默认置信度阈值 0.3，记录人物框及 GPU 测试信息。
+- 输出：`results/smoke_test/bus_detected.jpg` 和 `results/smoke_test/results.json`。
+- 测时范围：模型 `predict` 调用（含其内部前后处理），不含图片读取、画框或写文件；不是完整系统帧率。预热 3 次，测试 10 次。
+
+## 运行
+
+在本目录的 PowerShell 执行：
+
+```powershell
+.\.venv\Scripts\python.exe baseline_detector.py
+```
+
+后续实验需要单独设计并标注模拟或公开多人物视频，完成按场景/序列划分的验证集和测试集；然后先固定检测器，比较原始 ByteTrack 和 LiDAR 门控关联。当前公开单图只能说明流程能否运行。
+
+## 首次运行记录 2026-11-06
+
+- 设备：NVIDIA GeForce RTX 4050 Laptop GPU，驱动 591.91。
+- Python 3.10.11；PyTorch 2.7.1+cu128；RF-DETR 1.12.0。完整包版本见 `requirements-lock.txt`。
+- 权重：官方 `rf-detr-nano.pth`，SHA-256 `d8d6b9ee57d4d0ed2b1f305163624712a0532cb7bce0c747317984fc5457440d`。
+- 样例图片 810 × 1080；阈值 0.3；检出 4 个人物框。
+- 预热 3 次、测量 10 次，`predict()` 耗时中位数 76.3 ms；这不是完整系统视频帧率，也不是准确率评估。
+- 测量循环内 PyTorch 报告的峰值已分配显存约 148.9 MiB；该数仅统计 PyTorch 记录的已分配显存，不包括全部 CUDA 上下文、缓存和其他 GPU 进程占用，不能当作运行模型所需的总显存。
+- 此次使用默认 PyTorch 推理路径，官方库提示尚未启用优化推理；不要将结果与不同设备或后端的官方速度直接比较。

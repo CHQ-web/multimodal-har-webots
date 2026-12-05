@@ -1,0 +1,58 @@
+{
+  "scene": "webots_pilot_walking_001",
+  "case": "walking",
+  "split": "pilot",
+  "seed": 20261202,
+  "frames": 100,
+  "fps": 25,
+  "width": 1280,
+  "height": 720,
+  "actors": [
+    {
+      "id": "P001",
+      "def": "PERSON1",
+      "mask_id": 1,
+      "activity": "Walking",
+      "label": 0,
+      "position": [
+        -2.0,
+        0.0,
+        1.27
+      ],
+      "yaw": 0,
+      "shirt_rgb": [
+        51,
+        102,
+        204
+      ],
+      "speed": 0.85,
+      "target": [
+        2.4000000000000004,
+        0.0
+      ]
+    }
+  ],
+  "objects": [],
+  "room": [
+    10.0,
+    12.0
+  ],
+  "camera_position": [
+    0,
+    -5.0,
+    1.2
+  ],
+  "lidar_position": [
+    1.0,
+    -4.8,
+    0.75
+  ],
+  "lidar_beams": 360,
+  "camera_fov": 1.1,
+  "dropout": {
+    "random_probability": 0.0,
+    "full_scan_frames": [],
+    "range_noise_std_m": 0.0
+  },
+  "motion_family": "pilot_layout_0_replicate_001"
+}

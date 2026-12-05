@@ -1,0 +1,33 @@
+# Proposal aligned experiment protocol
+
+The governing research proposal is **Simulation-Based Identity-Consistent Human Activity Recognition with Reliability-Aware Video-Virtual 2D LiDAR Fusion**, submitted 13 November 2026. The hypothesis is that reliable planar LiDAR geometry in ByteTrack's **second, low-confidence association pass** can improve identity consistency and person-level activity attribution. The primary comparison is D versus A; C versus D isolates reliability gating.
+
+## Research conditions
+
+| Group | Association method |
+| --- | --- |
+| A | Standard ByteTrack (visual baseline). |
+| B | Camera-only confidence-aware association control. |
+| C | Second-pass ByteTrack cost with fixed-weight LiDAR geometry. |
+| D | Second-pass ByteTrack cost with reliability-gated LiDAR geometry. |
+| E (optional) | D plus a track-history safeguard, evaluated separately. |
+
+All four principal conditions must share the same detector checkpoint and input configuration, data splits, pose estimator, activity classifier, and online settings. The high-confidence association pass stays unchanged. Weak detections must be retained. No future-frame interpolation or actor ground-truth positions may influence the evaluated tracker.
+
+## Geometry and association
+
+1. Compute the bottom-centre box footpoint and project its camera ray to the assumed floor plane.
+2. Segment single-plane LiDAR returns into clusters using only observed scan geometry.
+3. Associate eligible clusters with projected detections by a geometric gate. If there is no eligible cluster, preserve the visual association.
+4. For each candidate track and low-confidence detection, compute the normalized cluster-to-predicted-track ground-plane distance `C_l(i,j)`. This is distinct from detection-footpoint-to-cluster gating distance.
+5. Evaluate C with fixed weight and D with `C(i,j) = C_v(i,j) + lambda * r(i,j) * C_l(i,j)`. The reliability term uses observable cluster support and temporal consistency and falls back to zero without reliable evidence. Select thresholds and weights on validation sequences before freezing tests.
+
+`webots_lidar_geometry.py` implements steps 1–3 as a geometry-only pilot. Its initial thresholds are exploratory and must not be represented as validated test parameters. The earlier image-plane `webots_lidar_match.py` is retained as a visualization and feasibility check, not as the proposed cost.
+
+## Dataset and evaluation
+
+The existing `webots_walk_001` sequence is a single-person pilot, not part of a held-out formal test. Expand to six planned scenario types: walking, standing, sitting, person crossing, partial occlusion, and missing LiDAR returns. Independently vary layout, actor motion, occlusion duration, scan height, scan noise, and partial returns. Export synchronized RGB, planar LiDAR, persistent actor identity, image boxes, joint/visibility annotations, activity labels, calibration, scenario seeds, and manifests. Separate raw observations from ground truth and derived predictions. Split by scene and actor motion sequence, not individual frames or overlapping windows.
+
+The GCN–causal TCN receives track-aligned body-scale normalized 2D joints, confidence, and missing-joint masks. Train on labelled data using cross-entropy, with class weights if needed. Keep the classifier shared when comparing association variants.
+
+Report HOTA, IDF1, ID switches and fragmentation; per-class precision, recall, macro-F1 and confusion matrix; wrong-person activity attribution and coverage; response delay and missed transitions; end-to-end FPS and peak memory. Record configurations, checkpoints, software versions, calibrations, seeds and checksums. Do not treat geometry coverage or preliminary detection counts as accuracy or evidence that D outperforms A.
