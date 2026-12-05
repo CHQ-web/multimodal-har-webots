@@ -253,6 +253,34 @@ The expanded checkpoint recognized 32/34 walking, 5/5 standing and 5/5 sitting i
 
 To separate classifier improvement from missed observations, `evaluate_expanded_gcn_validation.py --run-dir results/training/expanded_v2_20261205_231522_562283` reuses fixed A/B/D3 challenge validation tracks and skeletons. Coverage-aware macro-F1 increased from 4.13% to 13.14% (A), 4.03% to 13.06% (B), and 3.93% to 13.04% (D3). On A, only 177/887 eligible person-frames have a matched action prediction; coverage 19.95% is unchanged. Standing and sitting coverage-aware recall remains zero in the challenge validation replay, so the remaining bottleneck is track continuity and valid posture observations. This is a validation-only classifier comparison, not the final fusion evaluation. Use the new candidate checkpoint consistently across methods in any later experiment after a new protocol has been frozen; retain the old checkpoint for prior comparisons.
 
+## Occlusion recovery: ROI pose and causal gap-aware windows
+
+The recovery experiment uses D-v2 1080 trajectories and the expanded epoch-18 GCN-TCN on the nine development families, without new test inference. It is a separate downstream experiment and does not alter original tracking or pose files.
+
+1. Conservative online re-linking considers only new raw IDs and a recently inactive confirmed track, based on extrapolated past boxes, overlap, relative center distance, shape ratio, and an ambiguity margin. No box is generated for an unobserved frame in MOT evaluation. The train-only gap grid (0, 4, 8, 12) tied at IDF1 61.89% with zero accepted merges; zero is selected and a 4-frame ablation also had zero merges/conflicts on all development families. The identities are unchanged up to a bijective renaming. There are 49 same-ID gaps, 28 lasting 1–3 frames; gap-tolerant action windows address these without claiming tracking improvement.
+2. Full-frame RTMO remains primary. Missing or inadequate (<6 valid joints) poses trigger a padded detection-ROI RTMO fallback on the original RGB image, with score threshold 0.5. Require at least six confidence-0.3 joints, majority inside the observed box, geometric consistency and no obvious duplicate competing pose. Joints outside the observed box remain masked. No GT pose or future frame fills a missing joint.
+3. Gap-aware 32-frame windows begin and end on observed boxes and allow up to three consecutive and six total missing track frames. Only past observed boxes extrapolate motion during gaps, and skeleton channels are all zero (missing masks). Keep 24 adequate pose frames as the conservative candidate; 16 adequate frames is an exploratory sensitivity evaluated with the same expanded checkpoint, which was trained on >=24. Retraining on the new distribution would be a separate experiment.
+
+```powershell
+.\.venv-pose\Scripts\python.exe recover_occluded_pose.py
+.\.venv\Scripts\python.exe test_occlusion_recovery.py
+.\.venv\Scripts\python.exe run_occlusion_recovery.py link
+.\.venv\Scripts\python.exe run_occlusion_recovery.py action
+.\.venv\Scripts\python.exe summarize_occlusion_recovery.py
+```
+
+Results in `results/occlusion_recovery/`: ROI pose receipts, link selection and identity maps, action metrics, `recovery_summary.json` and comparison PNG. Validation had 1,130 observed track records; adequate poses increased from 530 to 754 (+224). Across all development data the increase was 1,743 to 2,491 (+748 of 3,461 records). Post-hoc simulator body-anchor proxy evaluation on IoU-matched validation tracks found visible-anchor coverage increased 69.88% to 82.49% and correct-within-0.2-box-height recall proxy increased 67.85% to 77.42%, while conditional localization proxy decreased 97.09% to 93.86%. These are incomplete simulator anchor proxies, not COCO pose AP. Standing adequate pose records increased from 0 to 71/157 matched standing records. Sitting had zero visible body-anchor slots among 131 matched sitting records; its posture cannot be validated or reliably recovered from the available image signal.
+
+| Variant (same model) | Validation matched actions / 887 | Coverage | Coverage-aware macro-F1 | Wrong person attribution (conditional) |
+| --- | ---: | ---: | ---: | ---: |
+| Raw strict | 176 | 19.84% | 13.06% | 14.77% |
+| Link strict | 176 | 19.84% | 13.06% | 14.77% |
+| ROI strict | 264 | 29.76% | 14.50% | 10.23% |
+| ROI gap24 | 311 | 35.06% | 17.13% | 13.83% |
+| ROI gap16 (exploratory) | 378 | 42.62% | 21.85% | 16.40% |
+
+ROI gap24 emitted 50 gap-bearing predictions (including unmatched) on validation; gap16 emitted 68. Gap16 standing recall 7.97%, sitting 0%. Candidate training-window counts retain >=24 consistent GT label matches and no mixed identity: challenge train/val at gap24 Walking 51/13, Standing 3/2, Sitting 0/0; at gap16 Walking 56/14, Standing 7/2, Sitting 0/0. These counts are an audit, not a newly trained model. Conservative gap24 improves coverage without increasing wrong-person rate relative to raw strict. Gap16 trades additional coverage for higher attribution risk and distribution shift; do not declare it final. Missing physical posture information requires independently generated partial (rather than complete) occlusion sitting/standing data or a separately justified sensor-based behavior feature, not invented joint coordinates.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

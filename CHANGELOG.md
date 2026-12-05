@@ -35,6 +35,12 @@ This log records implemented changes and observed results, not projected improve
 - Trained same 64,995-parameter GCN-TCN on CUDA, selected epoch 18 (early stop epoch 28). Old/new on the identical 44 validation windows: accuracy 63.64/95.45%, macro-F1 64.74/92.93%; challenge walking-only accuracy 20/80%. New checkpoint remains separate from the frozen original.
 - Replayed fixed A/B/D3 challenge validation with the new classifier: coverage-aware macro-F1 from 4.13/4.03/3.93% to 13.14/13.06/13.04%, respectively. Coverage unchanged (~20%); difficult standing/sitting recall remains zero. Preserve this observation bottleneck and new held-out split.
 
+### Occlusion recovery — ROI RTMO and causal missing-mask windows
+
+- Conservative new-ID relinking and a train-only gap grid (0/4/8/12) produced zero safe links; preserve observed track boxes and IDs. Found 49 internal same-ID gaps, 28 of length 1–3. Added causal feature-only bbox extrapolation with explicit missing skeleton masks.
+- ROI RTMO fallback (score 0.5, geometry and duplicate rejection) recovered 748 adequate pose records across development, including 224 validation; validation adequate poses 530 to 754 of 1,130. Proxy anchor recall increased 67.85 to 77.42%, conditional proxy accuracy decreased 97.09 to 93.86%. Standing proxy coverage improved, sitting body anchors fully hidden.
+- Same expanded epoch-18 checkpoint on D-v2 1080 validation: raw strict coverage/F1 19.84/13.06%; ROI strict 29.76/14.50%; gap24 35.06/17.13%, and exploratory gap16 42.62/21.85%. Gap16 wrong-person attribution 16.40% vs raw 14.77%; no unsupported final performance claim. Audited potential new challenge windows including 7 training + 2 validation Standing at gap16, no Sitting. No new test inference or model retraining in this experiment.
+
 ## 2026-12-02 — Frozen classifier and association comparison
 
 - Trained the 64,995-parameter GCN-TCN: 59 training and 34 validation windows; best epoch 17, validation macro-F1 78.52% (quality-filtered windows).
