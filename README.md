@@ -8,7 +8,8 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 - A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.
 - Development-set diagnosis completed: 1,800 frames, 299 low-confidence boxes, 42 with remaining tracks, 15 eligible LiDAR associations, and 4 matched detections with a nonzero LiDAR cost. None of the 11 active second-pass frames had multiple remaining tracks.
 - Challenge extension captured and structurally validated: 12 independent families, 36 paired resolution-specific captures, 1,200 distinct RGB frames, 5,200 distinct actor-frame labels, and 2,592,000 scan beam slots (360/720/1080 native beams). Development-only nearby-cluster coverage improves from 48.38% to 68.58% and 73.64%; this is a geometry proxy, not tracking accuracy.
-- Next: reuse one cached visual inference per family and evaluate ABCD second-pass activation, identity metrics and runtime across paired resolutions. Preserve the frozen first test and reserve the new challenge test for a separately frozen evaluation.
+- Second-round development replay completed (nine independent families, eight configurations): A triggers second-pass association in 502/900 frames, including 248 with multiple remaining tracks; D3 has 419 eligible LiDAR detections, 66 selected low matches with nonzero LiDAR cost and 4 changed-assignment frames. D3 IDF1 63.48% and IDSW 67 vs B 63.48% and 65. Fusion activation is verified; an identity advantage beyond B has not been established.
+- Next: improve spatial-observation/association reliability on development data and build labeled challenge windows to address low action coverage and class generalization. Preserve both comparison rounds and reserve the new challenge test for a separately frozen evaluation.
 
 ## Documentation
 

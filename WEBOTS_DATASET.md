@@ -155,6 +155,39 @@ All 36 resolution-specific captures completed structural QA. The three resolutio
 
 Together with the original 24 formal sequences, the dataset now has 36 independent formal motion/layout sequences, 60 resolution-specific formal captures, 3,600 distinct RGB frames, and 8,000 distinct actor-frame labels (excluding the six old pilots). The new held-out families have not been used for detector, tracker, classifier or fusion evaluation. On the nine development families, 473 of 900 distinct frames contain visible-box IoU at least 0.20, all 900 frames have at least three visible actors, and 49 actor-frames are completely invisible. The visibility-drop proxy is not a manually annotated occlusion fraction.
 
+## Second-round development comparison (2026-12-05)
+
+The new replay uses the nine challenge train/validation families only. Each family gets one RF-DETR Nano inference from its 360-beam encoded MP4 and one RTMO-s inference from its lossless RGB PNGs, then all resolutions and configurations reuse those cached visual observations. Same checkpoints, confidence thresholds, pose association, original alpha=0.05, lambda=0.05, gate=0.8 m, and frozen epoch-17 GCN-TCN. No new parameter selection, retraining or test inference. A and B are run once per family; C1/C2/C3 and D1/D2/D3 use 360/720/1080 native beams respectively (72 family/configuration replays).
+
+```powershell
+.\.venv\Scripts\python.exe challenge_visual.py detection
+.\.venv-pose\Scripts\python.exe challenge_visual.py pose
+.\.venv\Scripts\python.exe challenge_replay.py tracking
+.\.venv\Scripts\python.exe challenge_replay.py pose
+.\.venv-metrics\Scripts\python.exe evaluate_challenge_round2.py tracking
+.\.venv\Scripts\python.exe evaluate_challenge_round2.py action
+.\.venv\Scripts\python.exe evaluate_challenge_round2.py compare
+```
+
+Outputs in `results/challenge_round2/`: visual observations, input/model/source hashes, per-frame diagnostics, per-pair LiDAR audit, tracking and pose association records, TrackEval metrics, shared-classifier action predictions and audit, summary CSV/JSON and comparison PNG. The instrumented replay checks that its tracks exactly equal uninstrumented ByteTrack variants. The counterfactual assignment audit compares the chosen second-stage pairs with visual-only B cost on the same predicted-track state (not a causal ground truth judgment). Report actual changed assignments separately from nonzero LiDAR costs.
+
+The new development data produced 6,377 detection boxes (3,204 low confidence) and 1,783 RTMO poses over 900 distinct frames. A had 502 active second-pass frames and 248 with multiple remaining tracks; B had 492 and 234 respectively. Earlier development data had only 11 active second-pass frames and zero with multiple remaining tracks. The new scenario design fixes the lack of mechanism activation, not necessarily tracking accuracy.
+
+| Group | HOTA | IDF1 | IDSW | Coverage-aware action macro-F1 | Action coverage | Eligible LiDAR detections | Selected low matches with nonzero LiDAR cost | Changed-assignment frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 54.37% | 62.90% | 71 | 6.96% | 21.92% | 0 | 0 | 0 |
+| B | 54.95% | 63.48% | 65 | 7.32% | 21.96% | 0 | 0 | 0 |
+| C1 | 54.85% | 63.40% | 68 | 7.26% | 21.92% | 286 | 47 | 7 |
+| C2 | 53.86% | 62.23% | 67 | 7.62% | 22.64% | 372 | 64 | 8 |
+| C3 | 54.87% | 63.46% | 67 | 7.06% | 21.85% | 419 | 62 | 8 |
+| D1 | 54.92% | 63.48% | 67 | 7.29% | 21.96% | 286 | 50 | 3 |
+| D2 | 54.92% | 63.48% | 67 | 7.29% | 21.96% | 372 | 65 | 3 |
+| D3 | 54.91% | 63.48% | 67 | 7.26% | 21.92% | 419 | 66 | 4 |
+
+These are pooled **development** scores, not held-out generalization. Validation-only A/B/D3 IDF1 is 67.13/69.21/69.21%, and IDSW is 28/25/27. D obtains equal IDF1 to B and fewer switches than A, but more switches than B, so the current fusion formulation does not demonstrate a benefit beyond confidence-aware vision. All D decision changes occurred in crossing cases, none in degraded-LiDAR or partial-occlusion cases. On A, only 584 of 2,664 eligible GT person-frames received matched action predictions; failures included 999 insufficient contiguous history, 637 insufficient pose coverage and 444 no matched track. Standing and sitting coverage-aware recall were both zero. Low coverage and activity domain shift need separate remediation; the frozen classifier is a common controlled reference and should not be represented as a suitably trained challenge classifier.
+
+Next: examine improved uncertainty-aware geometry and matching at the development stage, audit identity ambiguity, build new labeled training windows, choose configurations with the new validation split, and only then freeze a final protocol for the three new held-out families. No timing measured here is end-to-end FPS; the instrumented tracker timing excludes preprocessing, clustering and inference. Response delay remains unmeasurable without within-sequence transition annotations.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

@@ -18,6 +18,12 @@ This log records implemented changes and observed results, not projected improve
 - Development-only nearby-cluster coverage: 48.38%, 68.58%, 73.64% at 360/720/1080 beams. Degraded coverage: 29.01%, 50.88%, 57.95%; matched cluster support averaged 2.71, 4.20 and 5.80 points overall. These are geometry proxies rather than final tracker metrics.
 - Added design unit tests, updated research protocol, dataset and README docs. Next: run shared visual extraction on independent development families and compare second-pass activation/identity metrics by resolution without retraining or using new held-out results for parameter selection.
 
+### 2026-12-05 — Second-round challenge development comparison
+
+- Added shared detector/RTMO extraction, instrumented replay and TrackEval/action evaluator. Nine development families, 900 distinct frames, eight configurations, 72 replays; frozen visual and GCN-TCN weights and frozen association costs. Test untouched.
+- Observed 6,377 detections, 3,204 low-confidence detections, and 1,783 poses. A had 502 active second-pass frames (248 with multiple remaining tracks) compared with 11 active frames and no multi-track frame in the prior development diagnosis. D3 received 419 eligible LiDAR detections, 66 selected low matches with a nonzero cost, and changed four same-state visual-only assignments.
+- Pooled development A/B/D3 HOTA: 54.37/54.95/54.91%; IDF1: 62.90/63.48/63.48%; IDSW: 71/65/67. D does not outperform B on identity metrics; C2 reduces IDF1 relative to B. Matched action coverage remains about 22%; A misses 2,080 of 2,664 eligible person-frames, and standing/sitting recall is zero. Retain negative results; refine on development data and separately address training coverage prior to final held-out evaluation.
+
 ## 2026-12-02 — Frozen classifier and association comparison
 
 - Trained the 64,995-parameter GCN-TCN: 59 training and 34 validation windows; best epoch 17, validation macro-F1 78.52% (quality-filtered windows).
