@@ -2,6 +2,12 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-06 — Partial Sitting and mask-aware recovery
+
+- Captured seven independent Webots scenes with shin- or hip-side blockers. All 896 seated person-frames retained visible shoulder and hip or knee anchors. The new scenes supply 22 seated training windows and 14 seated validation windows.
+- Integrated recovered RTMO poses and explicit joint and box observation masks with H and D-v2. Trained both classifier architectures on the same 247 windows and selected checkpoints on 87 validation windows.
+- In the three new validation scenes, D-v2 with the mask-aware classifier achieved 84.01% coverage-aware macro-F1, compared with 84.12% for H and 84.77% for D-v2 with the retrained original classifier. The three previous challenge scenes retained zero Sitting recall. See the dataset guide for the attribution and coverage metrics.
+
 ## 2026-12-05 — Second-pass diagnostic
 
 - Added `diagnose_second_pass.py`; verified instrumented D has the same tracks as uninstrumented D and cached inputs reproduce A on all 18 development sequences.

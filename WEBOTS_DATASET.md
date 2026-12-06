@@ -281,6 +281,64 @@ Results in `results/occlusion_recovery/`: ROI pose receipts, link selection and 
 
 ROI gap24 emitted 50 gap-bearing predictions (including unmatched) on validation; gap16 emitted 68. Gap16 standing recall 7.97%, sitting 0%. Candidate training-window counts retain >=24 consistent GT label matches and no mixed identity: challenge train/val at gap24 Walking 51/13, Standing 3/2, Sitting 0/0; at gap16 Walking 56/14, Standing 7/2, Sitting 0/0. These counts are an audit, not a newly trained model. Conservative gap24 improves coverage without increasing wrong-person rate relative to raw strict. Gap16 trades additional coverage for higher attribution risk and distribution shift; do not declare it final. Missing physical posture information requires independently generated partial (rather than complete) occlusion sitting/standing data or a separately justified sensor-based behavior feature, not invented joint coordinates.
 
+## Partial Sitting, recovered skeletons and a mask-aware action head
+
+Run `run_masked_recovery.py` from the PyCharm experiments project. It uses the existing
+Webots executable and the project interpreters for CUDA detection/training and CPU RTMO.
+The earlier D-v2 selection, challenge pose caches, original expanded windows and frozen
+protocols are prerequisites. The entry point runs the following stages in order.
+
+| Script | Output |
+| --- | --- |
+| `capture_partial_sitting.py --capture` | Seven separate development captures, native 1080-beam scans, RGB, masks, labels and visibility audits in `data/recovery_simulation/` |
+| `prepare_masked_recovery.py tracking` | Shared RF-DETR detections and frozen H / D-v2 tracks for the new scenes |
+| `prepare_masked_recovery.py pose` (pose interpreter) | Full-frame RTMO plus observed-box ROI fallback; reuse only for identical track files |
+| `masked_recovery_windows.py` | Labelled 32-frame train and validation windows under `results/masked_recovery/` |
+| `train_masked_recovery.py` | Mask-aware checkpoint and matched-data original-architecture reference, separate metrics and learning histories |
+| `evaluate_masked_recovery.py` | Per-person, per-frame rolling action audit and summary for each tracker and classifier on validation |
+
+The four training and three validation seeds have independent layouts. Five scenes use a low
+shin-level blocker, and a train/validation pair uses a taller hip-side blocker. Each scene
+also has a walker passing behind the chair and a standing bystander. QA counts seated frames with 1–11 of 12 body anchors visible and
+both a shoulder and a hip or knee visible; at least 32 such frames and no fully hidden
+frames are required. These mask-derived checks are proxies. The original heavily occluded
+challenge remains a separate reporting domain.
+
+Only the original-domain rows of the existing expanded dataset are retained. Challenge
+windows are rebuilt from recovered D-v2 tracks, with the train-selected identity stitching
+gap of zero. Training and rolling inference use the same causal window rule (at least 16
+adequate poses, at most three consecutive or six total missing boxes). Labelled windows
+additionally require 24 matched labels, a matched end frame and a single identity/action
+among all matches. Strides are 8 for training, 16 for filtered validation and 1 for rolling
+validation. Ground truth provides supervision and scoring only.
+
+The original network already masks invalid joints. The new head additionally normalizes
+graph aggregation over visible neighbours and feeds the 17 joint observation flags and
+the observed/extrapolated box flag to the causal TCN. A matched-data reference uses the
+original graph and temporal input. Both classifiers use the same windows, seed, optimizer
+and validation selection. Each selected checkpoint is shared across H and D-v2. Coverage,
+coverage-aware macro-F1, Sitting recall and correct identity-and-action attribution use
+the same eligible person-frames. Scene and actor-frame counts should accompany results;
+overlapping windows from the same scene are correlated.
+
+The seven sequences yielded 896 seated actor-frames with partial anchor visibility.
+They contributed 22 seated training windows and 14 seated validation windows. Across
+all domains the Walking/Standing/Sitting window counts were 146/61/40 for training and
+46/22/19 for validation. Nine training windows and zero filtered validation windows
+had missing boxes. Rolling evaluation includes abstentions and track gaps.
+
+| Validation domain | Tracker and action head | Action coverage | Coverage-aware macro-F1 | Sitting recall | Correct identity and action / eligible frames |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Three new partial Sitting scenes | D-v2, mask-aware | 89.35% | 84.01% | 67.70% | 33.33% |
+| Three new partial Sitting scenes | H, mask-aware | 89.46% | 84.12% | 67.70% | 33.45% |
+| Three new partial Sitting scenes | D-v2, original architecture retrained | 89.35% | 84.77% | 76.29% | 35.62% |
+| Three previous challenge scenes | D-v2, mask-aware | 42.62% | 36.17% | 0.00% | 33.93% |
+| Three previous challenge scenes | D-v2, original architecture retrained | 42.62% | 39.36% | 0.00% | 35.06% |
+
+Identity attribution uses each predicted ID's first geometrically matched simulator
+person as its owner. Coverage-aware action F1 can therefore be high even when an
+action is attached to a track that originally belonged to another person.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

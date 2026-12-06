@@ -2,7 +2,7 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
-## Current status (2026-12-05)
+## Current status (2026-12-06)
 
 - Implemented detection, tracking, pose extraction/association, Webots synchronized RGB/2D LiDAR capture, structural QA, labeled windows and GCN-TCN training.
 - A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.
@@ -12,7 +12,8 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 - D-v2 spatial association adds causal track history, anisotropic ground uncertainty, and exclusive track-to-cluster matching. Train-selected history/LiDAR weights 0.60/0.30; validation IDF1 69.37%, IDSW 25 vs old D3 69.21% and 27. The H history-only control matches all D-v2 validation metrics, so additional LiDAR benefit is not established.
 - Expanded GCN-TCN training completed: 133 training / 44 validation windows, best epoch 18. On identical filtered validation windows, old/new macro-F1 is 64.74%/92.93%. Challenge rolling A coverage-aware F1 is 4.13%/13.14%, with unchanged ~20% action coverage and zero difficult standing/sitting recall. New and old checkpoints remain separate.
 - Occlusion recovery development completed: ROI RTMO increases adequate validation poses from 530 to 754 of 1,130. Conservative causal short-gap windows increase validation action coverage 19.84% to 35.06%, coverage-aware F1 13.06% to 17.13%; exploratory gap16 reaches 42.62% coverage and 21.85% F1 but increases wrong-person rate. No conservative identity merges were accepted; tracking metrics are unchanged.
-- Next: collect observable partially occluded sitting/standing samples, train a missing-mask-aware classifier, calibrate the LiDAR correction, and freeze a final common classifier/association protocol before the new held-out challenge evaluation.
+- Seven partial-sitting sequences passed visibility QA (four train, three validation). The recovered-pose dataset has 247 training and 87 validation windows. On the new rolling validation scenes D-v2 plus the mask-aware GCN–TCN reaches 89.35% coverage, 84.01% coverage-aware macro-F1 and 67.70% Sitting recall. Correct identity and action together reach 33.33% of eligible person-frames under the frozen owner rule. The matched-data original architecture scores 84.77% macro-F1 and 76.29% Sitting recall. H with the same mask-aware model scores 84.12% macro-F1. The previous heavily occluded validation domain still has zero Sitting recall. The independent challenge test is reserved.
+- PyCharm entry point: `run_masked_recovery.py`. Local outputs: `results/masked_recovery/`. See `WEBOTS_DATASET.md` for inputs and stage-specific commands.
 
 ## Documentation
 

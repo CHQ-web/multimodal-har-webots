@@ -85,12 +85,15 @@ def write_scan(writer, sensor, beams, config, rng, frame, timestamp, full_drop):
 
 def capture(robot):
     scene_name = sys.argv[1]
-    # Challenge scenes are isolated from the original frozen manifest/captures.
-    challenge = scene_name.startswith("challenge_")
+    collection = scene_name.partition("_")[0]
+    folders = {"challenge": ("challenge_scenarios", "challenge_simulation"),
+               "recovery": ("recovery_scenarios", "recovery_simulation")}
+    config_folder, data_folder = folders.get(collection, ("scenarios", "simulation"))
+    challenge = collection == "challenge"
     paired = challenge and len(sys.argv) > 2 and sys.argv[2] == "paired"
-    config_path = ROOT / ("webots/challenge_scenarios" if challenge else "webots/scenarios") / f"{scene_name}.json"
+    config_path = ROOT / "webots" / config_folder / f"{scene_name}.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    out = ROOT / ("data/challenge_simulation" if challenge else "data/simulation") / scene_name
+    out = ROOT / "data" / data_folder / scene_name
     if out.exists():
         raise FileExistsError(f"Refusing to overwrite captured sequence: {out}")
     rgb_dir, mask_dir = out / "rgb", out / "masks"
