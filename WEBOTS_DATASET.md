@@ -448,6 +448,44 @@ forecasts are written.
 Final outputs reside under `results/final_heldout/`. The capture and inference
 stages validate the lock and input/output checksums before reusing completed work.
 
+### Independent test results (2026-12-06)
+
+The protocol was committed before inference (Git commit `4aa2a5a`).
+All six families passed QA, including all 384 newly captured seated person-frames
+with partial body-anchor visibility. The final set contains 684 synchronized
+frames, 2,452 actor-frame annotations (2,432 visible), and 1,756 eligible
+person-frames after the action-window warm-up. No resolution siblings were counted
+as independent scenes. All 36 prediction and scoring receipts passed validation.
+
+| Group | HOTA | IDF1 | IDSW | Action coverage | Coverage-aware macro-F1 | Correct identity and action |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 58.88% | 65.62% | 28 | 68.51% | 67.42% | 45.79% |
+| H | 57.57% | 63.96% | 28 | 69.99% | 69.14% | 40.60% |
+| D-v2 | 57.57% | 63.96% | 28 | 69.99% | 69.14% | 40.60% |
+| H-dual | 60.10% | 67.97% | 30 | 71.41% | 69.64% | 41.17% |
+| D-v3-history | 61.30% | 69.97% | 29 | 73.46% | 70.50% | 43.22% |
+| D-v3 | 61.30% | 69.97% | 29 | 73.46% | 70.50% | 43.22% |
+
+The dual-stage candidate improves the combined IDF1 by 4.35 percentage points
+and coverage-aware macro-F1 by 3.08 points over A, but loses 2.56 points on
+the prespecified primary endpoint (759/1756 correct, versus 804/1756 for A).
+It matches the D-v3-history trajectory file hashes on every test scene. First-pass
+LiDAR adds a nonzero term to 357 selected matches but changes zero same-state
+assignments relative to history. The low-pass LiDAR term changes three same-state
+decisions, all in the 24682 scene. Adding low-pass LiDAR to H-dual increases IDF1
+from 67.97% to 69.97% and joint correctness from 41.17% to 43.22%.
+The independent result therefore does not support an additional benefit from
+the proposed first-pass LiDAR term or superior overall identity-action accuracy
+over standard ByteTrack.
+
+On the new partial-Sitting domain, D-v3 reaches 84.70% IDF1, 82.05% macro-F1,
+74.91% Sitting recall and 67.24% joint correctness. A scores 73.25%, 78.60%,
+67.01% and 66.55%, respectively. On the reserved challenge domain, D-v3's
+joint correctness is 19.48% versus A's 25.25%; Sitting recall remains zero.
+Report both domains to preserve the difference between partial visibility and severe
+occlusion. These are descriptive results from six independent families, not a
+statistical significance claim. Do not tune based on these test results.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

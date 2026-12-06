@@ -4,6 +4,8 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-06 — Partial Sitting and mask-aware recovery
 
+- Froze the final six-group protocol before test inference (commit `4aa2a5a`), acquired three prespecified additional partial-Sitting test scenes, and evaluated all six independent families. All 36 prediction receipts and final scoring checksums verified. D-v3 reached IDF1 69.97% and macro-F1 70.50%, but its joint identity/action correctness of 43.22% was below A's 45.79%. D-v3-history tied all D-v3 metrics and trajectories; first-stage LiDAR changed no same-state assignment. Low-stage LiDAR improved the dual-history control. Retain these mixed outcomes and the frozen settings.
+
 - Added the fresh reference classifier training entry point for PyCharm. Ran 47 epochs on RTX 4050, selected epoch 37, and reproduced the reference checkpoint hash, model tensors and all filtered validation metrics exactly (accuracy 98.85%, macro-F1 98.89%). Saved new outputs in a separate timestamped run; no held-out inference.
 
 - Added a dual-stage spatial association candidate and six-group ablation. D-v3 with the shared original-architecture recovered-window classifier achieved 72.54% IDF1 and 47.05% joint identity/action correctness on six validation scenes. D-v2 scored 70.35% and 35.34%; both had 33 switches. First-pass history control D-v3-history scored 71.49% IDF1 and 40.62% joint correctness with 29 switches. Ordinary coverage-aware macro-F1 declined from 73.33% to 71.40%. No held-out inference or weight retuning.
