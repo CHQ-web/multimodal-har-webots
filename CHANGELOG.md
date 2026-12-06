@@ -4,6 +4,8 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-06 — Partial Sitting and mask-aware recovery
 
+- Added the fresh reference classifier training entry point for PyCharm. Ran 47 epochs on RTX 4050, selected epoch 37, and reproduced the reference checkpoint hash, model tensors and all filtered validation metrics exactly (accuracy 98.85%, macro-F1 98.89%). Saved new outputs in a separate timestamped run; no held-out inference.
+
 - Added a dual-stage spatial association candidate and six-group ablation. D-v3 with the shared original-architecture recovered-window classifier achieved 72.54% IDF1 and 47.05% joint identity/action correctness on six validation scenes. D-v2 scored 70.35% and 35.34%; both had 33 switches. First-pass history control D-v3-history scored 71.49% IDF1 and 40.62% joint correctness with 29 switches. Ordinary coverage-aware macro-F1 declined from 73.33% to 71.40%. No held-out inference or weight retuning.
 
 - Captured seven independent Webots scenes with shin- or hip-side blockers. All 896 seated person-frames retained visible shoulder and hip or knee anchors. The new scenes supply 22 seated training windows and 14 seated validation windows.

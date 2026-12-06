@@ -405,6 +405,21 @@ remains zero. These fixed-weight development observations do not establish a
 generalizable gain. Inspect the two first-pass LiDAR decision changes and
 the added identity switches before final method selection.
 
+## Fresh reference GCN-TCN training
+
+Run `retrain_final_gcn.py` from PyCharm with the project's CUDA `.venv`
+interpreter. Each run makes a separate verified copy of the 247 training and
+87 validation windows and trains the reference classifier from initialization.
+The original model and the completed D-v3 ablation retain their existing
+checkpoint paths. New checkpoints and comparison receipts are stored in
+`results/masked_recovery/final_retraining/<run>/`.
+
+The 2026-12-06 run selected epoch 37 of 47, obtaining 98.85% filtered-window
+accuracy and 98.89% macro-F1. Its checkpoint SHA-256, individual parameter
+tensors and validation metrics exactly match the earlier reference model.
+This establishes reproducibility under the current fixed training conditions;
+the independent test scenes are still reserved.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.
