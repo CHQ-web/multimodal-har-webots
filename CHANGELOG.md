@@ -4,6 +4,8 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-06 — Partial Sitting and mask-aware recovery
 
+- Added a dual-stage spatial association candidate and six-group ablation. D-v3 with the shared original-architecture recovered-window classifier achieved 72.54% IDF1 and 47.05% joint identity/action correctness on six validation scenes. D-v2 scored 70.35% and 35.34%; both had 33 switches. First-pass history control D-v3-history scored 71.49% IDF1 and 40.62% joint correctness with 29 switches. Ordinary coverage-aware macro-F1 declined from 73.33% to 71.40%. No held-out inference or weight retuning.
+
 - Captured seven independent Webots scenes with shin- or hip-side blockers. All 896 seated person-frames retained visible shoulder and hip or knee anchors. The new scenes supply 22 seated training windows and 14 seated validation windows.
 - Integrated recovered RTMO poses and explicit joint and box observation masks with H and D-v2. Trained both classifier architectures on the same 247 windows and selected checkpoints on 87 validation windows.
 - In the three new validation scenes, D-v2 with the mask-aware classifier achieved 84.01% coverage-aware macro-F1, compared with 84.12% for H and 84.77% for D-v2 with the retrained original classifier. The three previous challenge scenes retained zero Sitting recall. See the dataset guide for the attribution and coverage metrics.

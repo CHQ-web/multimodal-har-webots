@@ -339,6 +339,72 @@ Identity attribution uses each predicted ID's first geometrically matched simula
 person as its owner. Coverage-aware action F1 can therefore be high even when an
 action is attached to a track that originally belonged to another person.
 
+## D-v3 dual-stage tracking ablation
+
+Reproduce the development comparison from the existing 16 challenge and partial-sitting
+families (10 training, six validation). All groups consume the same verified RF-DETR
+observations. Native 1080-beam scans and the frozen D-v2 weights are reused. The high-pass
+candidate includes spatial terms only for eligible raw-IoU pairs with more than one
+eligible candidate in the row or column, using causal track history and exclusive
+cluster assignment. The actual first-stage association determines which tracks remain
+for the unchanged D-v2 second-pass calculation. No new boxes or ground-truth-derived
+features are introduced.
+
+| Group | First-stage correction | Second-stage correction |
+| --- | --- | --- |
+| A | Original IoU | Original IoU |
+| H | None | Confidence + history |
+| D-v2 | None | Confidence + history + LiDAR |
+| H-dual | History | Confidence + history |
+| D-v3-history | History | Confidence + history + LiDAR |
+| D-v3 | History + LiDAR | Confidence + history + LiDAR |
+
+All positive history and LiDAR weights use the existing 0.60 and 0.30, respectively;
+the same reliability and uncertainty compatibility rules as D-v2 are used in the
+ambiguous first-stage candidates. This is a fixed-weight development ablation, with
+no tuning or held-out test inference. The H and D-v2 hooks must reproduce the earlier
+low-pass implementation exactly. The fixed original-architecture GCN-TCN retrained
+on recovered windows is shared by all six variants. ROI pose fallback is evaluated
+on each variant's actual observed boxes; identical trajectory files or pixel crops
+can be reused. TrackEval measures tracking; rolling action metrics retain missing
+predictions and wrong-person attribution.
+
+```powershell
+.\.venv\Scripts\python.exe run_dual_pass_ablation.py tracking
+.\.venv-metrics\Scripts\python.exe run_dual_pass_ablation.py evaluate
+.\.venv-pose\Scripts\python.exe evaluate_dual_pass_action.py pose
+.\.venv\Scripts\python.exe evaluate_dual_pass_action.py action
+```
+
+Outputs in `results/dual_pass_ablation/`: replay receipts, trajectory files,
+tracking and action comparisons, scene-wise action audits and validation chart.
+The tracking latency measures replay of cached detections/clusters, excluding model
+inference, sensor preprocessing and video IO; it is not an end-to-end FPS benchmark.
+
+### Six-scene validation results
+
+| Group | HOTA | IDF1 | ID switches | Action coverage | Coverage-aware macro-F1 | Identity and action correct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 59.33% | 69.46% | 36 | 65.11% | 73.36% | 37.84% |
+| H | 59.60% | 70.39% | 33 | 65.85% | 73.37% | 35.40% |
+| D-v2 | 59.60% | 70.35% | 33 | 65.80% | 73.33% | 35.34% |
+| H-dual | 58.78% | 71.53% | 29 | 67.05% | 71.51% | 40.68% |
+| D-v3-history | 58.78% | 71.49% | 29 | 66.99% | 71.47% | 40.62% |
+| D-v3 | 59.57% | 72.54% | 33 | 66.93% | 71.40% | 47.05% |
+
+D-v3 increases IDF1 by 2.19 percentage points and joint identity/action correctness
+by 11.71 points over D-v2. Its same-state high-pass assignments differ from IoU
+in 14 frames and from history alone in two frames, with 443 selected high matches
+receiving a nonzero LiDAR term. Relative to D-v3-history it improves IDF1 by 1.05
+points and joint correctness by 6.43 points, but adds four identity switches.
+Combined macro-F1 falls by 1.93 points relative to D-v2. For partial Sitting,
+joint correctness increases from 35.62% to 57.73%, while Sitting recall falls
+from 76.29% to 67.01%. In the older challenge domain, H-dual, D-v3-history,
+and D-v3 produce identical tracking and action aggregate metrics; Sitting recall
+remains zero. These fixed-weight development observations do not establish a
+generalizable gain. Inspect the two first-pass LiDAR decision changes and
+the added identity switches before final method selection.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.
