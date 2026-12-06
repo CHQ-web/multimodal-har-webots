@@ -1,0 +1,844 @@
+{
+  "scope": "Final independent test; fixed controls, no tuning or training after freeze",
+  "frozen_at": "2026-12-06T12:57:08.295514+00:00",
+  "proposed": "D-v3",
+  "groups": [
+    "A",
+    "H",
+    "D-v2",
+    "H-dual",
+    "D-v3-history",
+    "D-v3"
+  ],
+  "checkpoint": "results/masked_recovery/models/reference/best.pth",
+  "checkpoint_sha256": "06a84d0f45851339205c8b387ed23c04f67804616e347de5b96bd88c23411ba8",
+  "classifier": "ReferenceGCNTCN",
+  "best_epoch": 37,
+  "predictor_sha256": {
+    "tracking": "d8d6b9ee57d4d0ed2b1f305163624712a0532cb7bce0c747317984fc5457440d",
+    "pose": "d0703d40d19f3921da51ae725402d5fdae4d2478c7442072d3101bd396f370d8"
+  },
+  "parameters": {
+    "alpha": 0.05,
+    "history_weight": 0.6,
+    "lidar_weight": 0.3,
+    "gate_m": 0.8,
+    "beams": 1080,
+    "detection_threshold": 0.1,
+    "high_threshold": 0.5,
+    "activation_threshold": 0.6,
+    "full_pose_threshold": 0.7,
+    "roi_pose_threshold": 0.5,
+    "joint_threshold": 0.3,
+    "window": 32,
+    "min_adequate_pose_frames": 16,
+    "max_consecutive_gap": 3,
+    "max_total_gap": 6,
+    "minimum_label_iou": 0.5,
+    "action_stride": 1,
+    "stitch_max_gap": 0
+  },
+  "association_configs": {
+    "H": [
+      0,
+      0,
+      0
+    ],
+    "D-v2": [
+      0.3,
+      0,
+      0
+    ],
+    "H-dual": [
+      0,
+      0.6,
+      0
+    ],
+    "D-v3-history": [
+      0.3,
+      0.6,
+      0
+    ],
+    "D-v3": [
+      0.3,
+      0.6,
+      0.3
+    ]
+  },
+  "primary": "identity_consistent_correct_rate_all_eligible",
+  "secondary": [
+    "HOTA",
+    "IDF1",
+    "IDSW",
+    "coverage_aware_macro_f1",
+    "action_coverage",
+    "wrong_person_attribution_rate",
+    "per_class"
+  ],
+  "scene_policy": "Three reserved challenge families at 1080 beams plus three prespecified new partial-sitting scenes; report all six",
+  "existing_test": [
+    {
+      "scene": "challenge_test_crowded_crossing_001_r1080",
+      "data": "data/challenge_simulation/challenge_test_crowded_crossing_001_r1080",
+      "split": "test",
+      "frames": 100,
+      "summary": {
+        "scene": "challenge_test_crowded_crossing_001_r1080",
+        "split": "test",
+        "frames": 100,
+        "actors": 4,
+        "visible_actor_frames": 400,
+        "lidar_rows": 108000,
+        "valid_lidar_returns": 96241,
+        "sha256": {
+          "metadata.json": "6b0896e8e030fe6e11de5689d2cf76047f90824f86b3ae8a3a042d7815c03327",
+          "video.mp4": "88245227919812ea3bb053815fa6737da50b6cc191642f57bea6956bfce34956",
+          "lidar.csv": "46fcf7a5d53bc5301d7302b846c77f4b53c2ead647d7647e67fcec4900f11db2",
+          "ground_truth.csv": "57813fdcbe4c2d10b76dd562105465a78bff593f2193d7b545c8b0a74f89ea66",
+          "joints_gt.csv": "f90c7732e355cb092c4ce6ede198a7b8357d684bd70193a836f1102f72b4e201"
+        }
+      },
+      "rgb_sha256": "5bce8d9d61dbabcb1c0213c3ef52c9c14410e54f672191ad5a125afbd349e65c"
+    },
+    {
+      "scene": "challenge_test_degraded_lidar_001_r1080",
+      "data": "data/challenge_simulation/challenge_test_degraded_lidar_001_r1080",
+      "split": "test",
+      "frames": 100,
+      "summary": {
+        "scene": "challenge_test_degraded_lidar_001_r1080",
+        "split": "test",
+        "frames": 100,
+        "actors": 5,
+        "visible_actor_frames": 487,
+        "lidar_rows": 108000,
+        "valid_lidar_returns": 68828,
+        "sha256": {
+          "metadata.json": "ba5b96f41abb4dc371f04e1fe013d556588e4fc387b73b794df4fce5ed939107",
+          "video.mp4": "300c7c2d7c86e2393af0b8b72a0ba464791fc39b1bd724e7a72aa406c20e07aa",
+          "lidar.csv": "8e091ff946075e4c9f1ba86ee954a4469100602255d3860b7a7b02d884fbdbfc",
+          "ground_truth.csv": "6df27cbba9590c717bfc59d82d801241e6eb08477e620e69eec2787b6f52f43d",
+          "joints_gt.csv": "3eeeea7e69fd406431828cde58cd369315db483611a809c0cadef4f6f9cfa6eb"
+        }
+      },
+      "rgb_sha256": "4e6887aa7e8f5e19c47a1c2ed83f63ccc3f469dcd0ed3febca2413f912ab5227"
+    },
+    {
+      "scene": "challenge_test_partial_occlusion_001_r1080",
+      "data": "data/challenge_simulation/challenge_test_partial_occlusion_001_r1080",
+      "split": "test",
+      "frames": 100,
+      "summary": {
+        "scene": "challenge_test_partial_occlusion_001_r1080",
+        "split": "test",
+        "frames": 100,
+        "actors": 4,
+        "visible_actor_frames": 393,
+        "lidar_rows": 108000,
+        "valid_lidar_returns": 101267,
+        "sha256": {
+          "metadata.json": "e13ed8256155ff1ee8e4ed35a01bab53d84627669ffcc3d119037c118f9c1ebe",
+          "video.mp4": "e475d7286530e5c73238f216088f634766a459b195efb018f89fabe45c38bab4",
+          "lidar.csv": "9646b5da8acb4158d24f85f61f2e555ec4096b25d627fdbec87184a343f6670e",
+          "ground_truth.csv": "0039a94ff62d657a47899a075f181409aacc2b4f68471079a711393d0663934f",
+          "joints_gt.csv": "802a2b9d3c0afae194bc567406b7221ea7eea9e1c9fa746b617b0372ac04b45d"
+        }
+      },
+      "rgb_sha256": "0e7c21fb1617c6f9664a884493d8e97f3d1ceda42bb833ee73e42eeb4bead77f"
+    }
+  ],
+  "planned_test_specs": [
+    {
+      "scene": "recovery_test_partial_sitting_13529",
+      "case": "partial_sitting",
+      "split": "test",
+      "seed": 13529,
+      "frames": 128,
+      "fps": 25,
+      "width": 1280,
+      "height": 720,
+      "actors": [
+        {
+          "id": "P001",
+          "def": "PERSON1",
+          "mask_id": 1,
+          "activity": "Sitting",
+          "label": 2,
+          "position": [
+            -0.49295282123674855,
+            0.2661838372713294,
+            0.81
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            43,
+            117,
+            210
+          ],
+          "speed": 0,
+          "target": null
+        },
+        {
+          "id": "P002",
+          "def": "PERSON2",
+          "mask_id": 2,
+          "activity": "Walking",
+          "label": 0,
+          "position": [
+            -2.6,
+            1.119788519777191,
+            1.27
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            80,
+            175,
+            65
+          ],
+          "speed": 0.922892534817782,
+          "target": [
+            3.4999999999999996,
+            1.119788519777191
+          ]
+        },
+        {
+          "id": "P003",
+          "def": "PERSON3",
+          "mask_id": 3,
+          "activity": "Standing",
+          "label": 1,
+          "position": [
+            -1.55,
+            0.11618383727132939,
+            1.27
+          ],
+          "yaw": 3.141592653589793,
+          "shirt_rgb": [
+            224,
+            177,
+            35
+          ],
+          "speed": 0,
+          "target": null
+        }
+      ],
+      "objects": [
+        [
+          [
+            -0.6129528212367485,
+            0.2661838372713294,
+            0.435
+          ],
+          [
+            0.52,
+            0.55,
+            0.08
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.8729528212367486,
+            0.2661838372713294,
+            0.72
+          ],
+          [
+            0.07,
+            0.55,
+            0.52
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.8129528212367485,
+            0.05618383727132939,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.8129528212367485,
+            0.4761838372713294,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.41295282123674854,
+            0.05618383727132939,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.41295282123674854,
+            0.4761838372713294,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.10462692693996514,
+            -0.4838161627286706,
+            0.23
+          ],
+          [
+            0.3,
+            0.18,
+            0.46
+          ],
+          [
+            0.4,
+            0.46,
+            0.5
+          ]
+        ]
+      ],
+      "room": [
+        11,
+        13.5
+      ],
+      "camera_position": [
+        0.018180803056854544,
+        -5.509808128303922,
+        1.208844363078529
+      ],
+      "lidar_position": [
+        1.6072241487661412,
+        -4.859808128303921,
+        0.77
+      ],
+      "lidar_beams": 1080,
+      "camera_fov": 1.1,
+      "motion_family": "recovery_test_partial_sitting_13529",
+      "dropout": {
+        "random_probability": 0.0,
+        "full_scan_frames": [],
+        "range_noise_std_m": 0.0
+      }
+    },
+    {
+      "scene": "recovery_test_partial_sitting_24682",
+      "case": "partial_sitting",
+      "split": "test",
+      "seed": 24682,
+      "frames": 128,
+      "fps": 25,
+      "width": 1280,
+      "height": 720,
+      "actors": [
+        {
+          "id": "P001",
+          "def": "PERSON1",
+          "mask_id": 1,
+          "activity": "Sitting",
+          "label": 2,
+          "position": [
+            -0.056971947444051096,
+            0.25474822559048843,
+            0.81
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            210,
+            78,
+            43
+          ],
+          "speed": 0,
+          "target": null
+        },
+        {
+          "id": "P002",
+          "def": "PERSON2",
+          "mask_id": 2,
+          "activity": "Walking",
+          "label": 0,
+          "position": [
+            2.6,
+            1.6180130301273172,
+            1.27
+          ],
+          "yaw": 3.141592653589793,
+          "shirt_rgb": [
+            80,
+            175,
+            65
+          ],
+          "speed": 0.903510646346479,
+          "target": [
+            -3.4999999999999996,
+            1.6180130301273172
+          ]
+        },
+        {
+          "id": "P003",
+          "def": "PERSON3",
+          "mask_id": 3,
+          "activity": "Standing",
+          "label": 1,
+          "position": [
+            1.55,
+            0.10474822559048844,
+            1.27
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            224,
+            177,
+            35
+          ],
+          "speed": 0,
+          "target": null
+        }
+      ],
+      "objects": [
+        [
+          [
+            -0.1769719474440511,
+            0.25474822559048843,
+            0.435
+          ],
+          [
+            0.52,
+            0.55,
+            0.08
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.4369719474440511,
+            0.25474822559048843,
+            0.72
+          ],
+          [
+            0.07,
+            0.55,
+            0.52
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.3769719474440511,
+            0.04474822559048844,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.3769719474440511,
+            0.46474822559048845,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            0.023028052555948905,
+            0.04474822559048844,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            0.023028052555948905,
+            0.46474822559048845,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.03712527126511602,
+            -0.49525177440951157,
+            0.435
+          ],
+          [
+            0.3,
+            0.18,
+            0.87
+          ],
+          [
+            0.4,
+            0.46,
+            0.5
+          ]
+        ]
+      ],
+      "room": [
+        11,
+        13.5
+      ],
+      "camera_position": [
+        -0.03809933850701508,
+        -5.260006698661789,
+        1.2975687544082495
+      ],
+      "lidar_position": [
+        1.456202325663064,
+        -4.610006698661788,
+        0.77
+      ],
+      "lidar_beams": 1080,
+      "camera_fov": 1.1,
+      "motion_family": "recovery_test_partial_sitting_24682",
+      "dropout": {
+        "random_probability": 0.0,
+        "full_scan_frames": [],
+        "range_noise_std_m": 0.0
+      }
+    },
+    {
+      "scene": "recovery_test_partial_sitting_35791",
+      "case": "partial_sitting",
+      "split": "test",
+      "seed": 35791,
+      "frames": 128,
+      "fps": 25,
+      "width": 1280,
+      "height": 720,
+      "actors": [
+        {
+          "id": "P001",
+          "def": "PERSON1",
+          "mask_id": 1,
+          "activity": "Sitting",
+          "label": 2,
+          "position": [
+            0.018410781835884182,
+            0.06227649104675022,
+            0.81
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            224,
+            177,
+            35
+          ],
+          "speed": 0,
+          "target": null
+        },
+        {
+          "id": "P002",
+          "def": "PERSON2",
+          "mask_id": 2,
+          "activity": "Walking",
+          "label": 0,
+          "position": [
+            -2.6,
+            1.457679000902046,
+            1.27
+          ],
+          "yaw": 0,
+          "shirt_rgb": [
+            43,
+            117,
+            210
+          ],
+          "speed": 1.0152634150414892,
+          "target": [
+            3.4999999999999996,
+            1.457679000902046
+          ]
+        },
+        {
+          "id": "P003",
+          "def": "PERSON3",
+          "mask_id": 3,
+          "activity": "Standing",
+          "label": 1,
+          "position": [
+            -1.55,
+            -0.08772350895324978,
+            1.27
+          ],
+          "yaw": 3.141592653589793,
+          "shirt_rgb": [
+            210,
+            78,
+            43
+          ],
+          "speed": 0,
+          "target": null
+        }
+      ],
+      "objects": [
+        [
+          [
+            -0.10158921816411581,
+            0.06227649104675022,
+            0.435
+          ],
+          [
+            0.52,
+            0.55,
+            0.08
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.3615892181641158,
+            0.06227649104675022,
+            0.72
+          ],
+          [
+            0.07,
+            0.55,
+            0.52
+          ],
+          [
+            0.3,
+            0.26,
+            0.2
+          ]
+        ],
+        [
+          [
+            -0.3015892181641158,
+            -0.14772350895324976,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            -0.3015892181641158,
+            0.2722764910467502,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            0.09841078183588418,
+            -0.14772350895324976,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            0.09841078183588418,
+            0.2722764910467502,
+            0.2
+          ],
+          [
+            0.065,
+            0.065,
+            0.4
+          ],
+          [
+            0.28,
+            0.23,
+            0.18
+          ]
+        ],
+        [
+          [
+            0.31781849154053776,
+            -0.6877235089532497,
+            0.23
+          ],
+          [
+            0.3,
+            0.18,
+            0.46
+          ],
+          [
+            0.4,
+            0.46,
+            0.5
+          ]
+        ]
+      ],
+      "room": [
+        11,
+        13.5
+      ],
+      "camera_position": [
+        -0.12599930347542176,
+        -5.403016706968566,
+        1.2068215891037997
+      ],
+      "lidar_position": [
+        1.704427257015734,
+        -4.753016706968566,
+        0.77
+      ],
+      "lidar_beams": 1080,
+      "camera_fov": 1.1,
+      "motion_family": "recovery_test_partial_sitting_35791",
+      "dropout": {
+        "random_probability": 0.0,
+        "full_scan_frames": [],
+        "range_noise_std_m": 0.0
+      }
+    }
+  ],
+  "source_sha256": {
+    "final_heldout_protocol.py": "91e5e0d7a5bbe6177dbbaa481f6256e15f7ce4fae4bcb662754852ed2247f2d4",
+    "final_heldout_evaluation.py": "e1eb3dc91de7f722358736e61f8527d5a1f4d63ce9ffe6b00e94bbea98a68cde",
+    "capture_partial_sitting.py": "5559ea61000af16fe6ba89a99f2e349b2c0a6b55013c6ef8e57d94bd5cb8f90a",
+    "generate_challenge_dataset.py": "29441768d07f846921a0bd0a18ece6074eaba32ea5ad5cc9804ab365dafe74a9",
+    "generate_webots_dataset.py": "4bbd24579cc9ab6e690034fcc5fcc2229c224edc04ba4d6847f14d05de1b769d",
+    "webots/controllers/capture_dataset/capture_dataset.py": "e6955041b42bbe16671ac4228f544d7fe9cbeab6c2d1a373e7ea997e86dd98c9",
+    "webots/controllers/dataset_pose/dataset_pose.py": "3fcfbbf74fe115c4d24f0baa92a0d1d57b51394f95d8b6b51b76cb44ca3dca3e",
+    "validate_webots_dataset.py": "1efe374c4ab845fa7a1f6364581c9680bfd2282419d4c1267e0413a6c88d278a",
+    "challenge_visual.py": "57a7de585e9e46f7cf9eb2d1d75ed32cb5dde500ebc85ef1c5a81dabf6fb157c",
+    "challenge_round2_common.py": "00b83dcb096cfa2363b2c0adb3f4c64d2ec547ef3ba7e992a614c94277214af0",
+    "association_variants.py": "2eca405d4cb1bd53582341a3f36ac2d7db9f5acf0dd35ebda1eff21b8afaab09",
+    "history_lidar_association.py": "8023743be9e6aebaa750f517b0c1c76c1186af1d7995be75fe7b602a79bab59c",
+    "dual_pass_association.py": "300c2911cadc5ea264a1e07082190db926faaa2254a7341b2794dc31db84c7b8",
+    "diagnose_second_pass.py": "be38c8e83bcb41ebda605bf8a69acf18f8d61ef03a01c31940d84e6e8b74ce3c",
+    "webots_lidar_geometry.py": "90c30bba9338e12dfca71d35c0a42e6d98dba85a01be9eb3c2696e21e588e333",
+    "prepare_masked_recovery.py": "d8968628b98b1024d99c7a5d653a9664ab87941a77b46465a03c9dfaa3d1295c",
+    "recover_occluded_pose.py": "cc3284d804df7f80724b214d88650cf6ec9b1a16f64d961d8f3955517e591e9d",
+    "webots_pose_association.py": "fa9b931b61b4c62fd679e2a19c19117c6fb01e4861fd5a32a85bfb92e2ff7762",
+    "causal_occlusion_recovery.py": "27aab7bd42a07a7111b30e51f12ea5428eeea633beecbe0ef033d4dc9114c323",
+    "masked_recovery_windows.py": "19a5ae726c20dc60b736c934a98e3257bc2a75d00be136d27061876aab58c0c1",
+    "masked_gcn_tcn.py": "738998e5970ffef5ae3968328bc9d8e9523b198c1f8e9277ad6b0044e8391b49",
+    "baseline_model.py": "49ce84be919b6e989890a0c10bfed07b55cbb4fa93cd3d5e31d4960cfe147128",
+    "evaluate_masked_recovery.py": "3782f44d030c409bd90d6170dac189b798e5afc19f2e5d04e3df7fc0f7351dc1",
+    "evaluate_dual_pass_action.py": "f5a14f0d434f5adc7d33a2d98b8cd9c39e13a4f7924a6220ac3150c04dcd9553",
+    "evaluate_baseline_action.py": "ebaedf6f97bfc25dacc27ab804e6c7df158a29435caad223d95b107df2cd6938",
+    "baseline_eval_common.py": "4187ec5673043ee85b14eeda38f79ab649b8aa3e2062d5d6c859790f9e365919",
+    "evaluate_baseline_tracking.py": "f4bfe3695426c76e5ea777ba77b5c17cf2510f35320e1d6dda02e7166ab90461",
+    "train_gcn_tcn.py": "ed1e8b09c660a8282cee452c3d15dba6c6b31fcfc3ae83e6b398a45cfa6f7b3a",
+    "challenge_replay.py": "3729ce7328948dff94f2f153eaaab0ea320e148a3d1200c89e4d1e0e07cef007"
+  },
+  "development_receipts": {
+    "results/dual_pass_ablation/replay.json": "1fad830c8a6ac7ff61105cd43def91ef4d3333dcca357c05370d9474e5502426",
+    "results/dual_pass_ablation/metrics.json": "b174c9e52aaceccb1a7e6965f3580f9c2df0f6b2a360abae5cad18d21c10d3f8",
+    "results/dual_pass_ablation/action_metrics.json": "d435673b468c8643444858cee9c9bb35c6de1b2e84b7f768b261d151e9d29bc9",
+    "results/masked_recovery/windows.json": "32d6243f94bef2dba61beab8fe92ff313601457127d79c95ef197fca47a3867c",
+    "results/challenge_history_v2/train_selection.json": "e73ad1daefadea8f9e33a6f42c1339157337f407f67aa4e0d84cdd9603dbd179"
+  }
+}

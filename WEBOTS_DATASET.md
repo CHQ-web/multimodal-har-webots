@@ -420,6 +420,34 @@ tensors and validation metrics exactly match the earlier reference model.
 This establishes reproducibility under the current fixed training conditions;
 the independent test scenes are still reserved.
 
+## Frozen final held-out evaluation
+
+`final_heldout_protocol.json` records the model and source hashes, association
+weights, eligible scene list and prespecified scoring rules before final inference.
+The selected classifier is the byte-identically reproduced reference GCN-TCN
+(epoch 37). Compare all six existing ablation groups. Use three reserved challenge
+families at native 1080 beams and three additional independent partial Sitting
+families with seeds 13529, 24682 and 35791. These new layouts are fixed before
+capture; report every family. The primary endpoint is correct identity and action
+per eligible person-frame. The original development and historical held-out
+results remain separate. Final test labels enter scoring after every group's
+forecasts are written.
+
+```powershell
+# Freeze once; the committed protocol already exists.
+.\.venv\Scripts\python.exe final_heldout_protocol.py capture
+.\.venv\Scripts\python.exe final_heldout_evaluation.py detection
+.\.venv\Scripts\python.exe final_heldout_evaluation.py tracking
+.\.venv-pose\Scripts\python.exe final_heldout_evaluation.py pose
+.\.venv\Scripts\python.exe final_heldout_evaluation.py predict
+.\.venv-metrics\Scripts\python.exe final_heldout_evaluation.py score_tracking
+.\.venv\Scripts\python.exe final_heldout_evaluation.py score_action
+.\.venv\Scripts\python.exe final_heldout_evaluation.py report
+```
+
+Final outputs reside under `results/final_heldout/`. The capture and inference
+stages validate the lock and input/output checksums before reusing completed work.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.
