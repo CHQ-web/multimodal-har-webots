@@ -4,6 +4,8 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-06 — Partial Sitting and mask-aware recovery
 
+- Benchmarked A and D-v3 end to end (684 frames per group) with uncached visual inference, per-frame LiDAR clustering, persistent CPU pose worker and per-frame GCN-TCN predictions on CUDA. All 12 scene outputs matched the frozen evaluation. A/D-v3 FPS 2.70/2.61, mean processing latency 370.96/383.20 ms, peak PyTorch allocated 149.78 MiB each; D-v3 sampled whole-device peak 1942.66 MiB. CPU pose recovery dominates latency. Performance does not meet 25 FPS with this sequential implementation.
+
 - Froze the final six-group protocol before test inference (commit `4aa2a5a`), acquired three prespecified additional partial-Sitting test scenes, and evaluated all six independent families. All 36 prediction receipts and final scoring checksums verified. D-v3 reached IDF1 69.97% and macro-F1 70.50%, but its joint identity/action correctness of 43.22% was below A's 45.79%. D-v3-history tied all D-v3 metrics and trajectories; first-stage LiDAR changed no same-state assignment. Low-stage LiDAR improved the dual-history control. Retain these mixed outcomes and the frozen settings.
 
 - Added the fresh reference classifier training entry point for PyCharm. Ran 47 epochs on RTX 4050, selected epoch 37, and reproduced the reference checkpoint hash, model tensors and all filtered validation metrics exactly (accuracy 98.85%, macro-F1 98.89%). Saved new outputs in a separate timestamped run; no held-out inference.

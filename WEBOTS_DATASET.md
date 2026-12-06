@@ -486,6 +486,64 @@ Report both domains to preserve the difference between partial visibility and se
 occlusion. These are descriptive results from six independent families, not a
 statistical significance claim. Do not tune based on these test results.
 
+## End-to-end hardware benchmark (2026-12-06)
+
+Run the unoptimized frozen A and D-v3 pipelines sequentially on the same six
+test sequences, in separate Python processes. Use the CUDA project interpreter
+for RF-DETR and GCN-TCN and the frozen CPU ONNX Runtime pose interpreter for RTMO.
+The persistent pose worker uses the same recovery functions. The benchmark
+includes MP4 decoding, PNG reading, synchronous per-frame inference, D-v3 scan
+CSV parsing and clustering, tracking with association audits, IPC, ROI recovery,
+causal window construction and action classification. No prerecorded pose or
+detector outputs are reused. Exclude model loading, simulator generation, live
+sensor transport, rendering and writing annotated video. Warm up ten frames,
+reset tracking for each of the six sequences and measure all 684 frames per
+group. Report sequential throughput as frames divided by summed processing time.
+The 32-frame observation window introduces a separate nominal 1.28-second
+acquisition requirement at 25 FPS. The reported latency is processing latency,
+not an event-to-label response delay under a live input queue.
+
+Hardware: NVIDIA GeForce RTX 4050 Laptop GPU (6141 MiB reported capacity),
+AMD Ryzen 7 7435H (8 cores, 16 threads), NVIDIA driver 591.91, PyTorch
+2.7.1+cu128. RTMO uses CPU ONNX Runtime; GPU allocation covers detection and
+classification. Device-wide memory includes desktop/other processes and was
+sampled at 100 ms intervals through NVML.
+
+| Group | FPS | Mean latency (ms) | Median (ms) | P95 (ms) | Peak PyTorch allocated (MiB) | Peak reserved (MiB) | Peak whole device (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 2.70 | 370.96 | 369.15 | 650.04 | 149.78 | 172.00 | 1947.66 |
+| D-v3 | 2.61 | 383.20 | 299.94 | 689.49 | 149.78 | 172.00 | 1942.66 |
+
+| Module (mean per frame) | A (ms) | D-v3 (ms) |
+| --- | ---: | ---: |
+| Video read and conversion | 6.85 | 6.19 |
+| Scan read and clustering | 0.00 | 25.98 |
+| RF-DETR detection | 71.00 | 69.47 |
+| Tracking | 0.93 | 4.84 |
+| RTMO + ROI + PNG IO + IPC | 286.60 | 271.39 |
+| Window construction | 1.11 | 1.08 |
+| GCN-TCN | 4.23 | 4.03 |
+
+D-v3 processes the six scenes in approximately 262 seconds. With 383.20 ms
+mean latency it cannot sustain the source 25 FPS in this sequential
+implementation. The pose worker accounts for about 71% of mean D-v3 time.
+Baseline device-wide memory before loading the models was 1589.44 MiB (A)
+and 1587.81 MiB (D-v3). The small difference in total sampled peaks is not a
+model memory saving. Both groups fit the 6 GB device comfortably under the
+tested conditions. A preceding A run and subsequent D-v3 run constitute one
+timing trial each; background load and caching can influence measurements.
+
+All six scene checks per group exactly reproduced frozen trajectory records,
+action predictions and abstentions. No evaluation thresholds or model weights
+were changed. Logs, per-frame timings, memory samples and chart are stored in
+`results/hardware_benchmark/`.
+
+```powershell
+.\.venv\Scripts\python.exe benchmark_end_to_end.py A
+.\.venv\Scripts\python.exe benchmark_end_to_end.py D-v3
+.\.venv\Scripts\python.exe benchmark_end_to_end.py compare
+```
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.
