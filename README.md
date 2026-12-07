@@ -2,7 +2,7 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
-## Current status (2026-12-06)
+## Current status (2026-12-07)
 
 - Implemented detection, tracking, pose extraction/association, Webots synchronized RGB/2D LiDAR capture, structural QA, labeled windows and GCN-TCN training.
 - A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.
@@ -18,6 +18,7 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 - Fresh reference GCN-TCN training via `retrain_final_gcn.py` reproduced the selected epoch-37 checkpoint byte-for-byte and the 98.85% filtered validation accuracy / 98.89% macro-F1.
 - Final independent evaluation completed after freezing the protocol (commit `4aa2a5a`). Six scenes (684 frames, 1,756 eligible action person-frames), six groups. D-v3 and D-v3-history have identical trajectories, HOTA 61.30%, IDF1 69.97%, 29 switches, coverage-aware macro-F1 70.50%, and joint identity/action correctness 43.22%. A achieves 45.79% joint correctness and 65.62% IDF1. First-stage LiDAR adds no independent test benefit; the primary endpoint does not improve over A. Partial Sitting recall is 74.91% versus A's 67.01%; severe-occlusion recall remains zero. Final outputs: `results/final_heldout/`.
 - End-to-end benchmark completed on RTX 4050 Laptop GPU and Ryzen 7 7435H. A/D-v3 measured 2.70/2.61 FPS, 370.96/383.20 ms mean and 650.04/689.49 ms P95 latency, with 149.78 MiB peak PyTorch allocation for both. D-v3 peak whole-device memory was 1942.66 MiB including background allocation. All 12 scene replays exactly reproduced frozen outputs. CPU RTMO/ROI dominates runtime; the current sequential pipeline is below real-time 25 FPS. Results: `results/hardware_benchmark/`.
+- Prediction visualization: `visualize_predictions.py` renders frozen A and D-v3 track IDs, recovered RTMO joints, action labels/abstentions and pose provenance, including synchronized side-by-side videos and frame snapshots for all six test scenes. Run with `.\.venv\Scripts\python.exe visualize_predictions.py` from this directory. No new inference or test score changes; videos are offline playback, not a throughput measurement.
 
 ## Documentation
 

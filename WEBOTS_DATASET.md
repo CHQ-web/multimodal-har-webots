@@ -544,6 +544,28 @@ were changed. Logs, per-frame timings, memory samples and chart are stored in
 .\.venv\Scripts\python.exe benchmark_end_to_end.py compare
 ```
 
+## Prediction visualization (offline)
+
+Run `visualize_predictions.py` with the existing detector environment after the
+final held-out predictions and scores are complete. The renderer joins tracking,
+pose and action records by frame and raw track ID; it uses no ground-truth labels
+and does not rerun inference. By default it renders both A and D-v3 for all six
+scenes, plus synchronized side-by-side comparisons and frame-64 PNG snapshots.
+Pose provenance is shown as full-frame, ROI fallback, or missing; absent action
+decisions remain "No prediction". Track IDs and colors are method-local, not
+cross-method identity correspondence.
+
+```powershell
+.\.venv\Scripts\python.exe visualize_predictions.py
+.\.venv\Scripts\python.exe visualize_predictions.py --scene recovery_test_partial_sitting_13529 --group D-v3 --snapshot 80
+```
+
+Outputs are timestamped under `results/prediction_visualization/`, with a manifest
+of checked source hashes and verified video properties. Export FPS follows the
+original Webots recordings (25 FPS), not measured processing throughput. Use the
+comparison views to illustrate both correct and failure cases, without selecting
+or modifying model settings on the frozen test data.
+
 ## Regeneration and further expansion
 
 The generator supports `train`, `validation`, and `test` layouts with different seeds, sensor poses, motion sequences, room dimensions and apparel variations. Additional worlds must pass the same capture and QA cycle before entering the dataset. All activity types in a layout include a chair, reducing a chair-presence shortcut. The built-in pedestrian mesh does not provide true independent body morphology; expand variability and class balance before formal claims. Include mixed-action transitions in a later scenario family for response-delay evaluation.

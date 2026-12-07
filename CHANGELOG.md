@@ -2,6 +2,10 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-07 — Frozen prediction visualization
+
+- Added an offline OpenCV renderer for the six final test scenes, using receipt-checked A/D-v3 trajectories, recovered RTMO skeletons and action decisions. It labels missing predictions, distinguishes full-frame/ROI/missing pose sources, verifies input RGB and scoring checksums, and checks decoded video lengths and dimensions. It writes timestamped local videos, snapshots and a provenance manifest, without changing frozen results or running inference.
+
 ## 2026-12-06 — Partial Sitting and mask-aware recovery
 
 - Benchmarked A and D-v3 end to end (684 frames per group) with uncached visual inference, per-frame LiDAR clustering, persistent CPU pose worker and per-frame GCN-TCN predictions on CUDA. All 12 scene outputs matched the frozen evaluation. A/D-v3 FPS 2.70/2.61, mean processing latency 370.96/383.20 ms, peak PyTorch allocated 149.78 MiB each; D-v3 sampled whole-device peak 1942.66 MiB. CPU pose recovery dominates latency. Performance does not meet 25 FPS with this sequential implementation.
