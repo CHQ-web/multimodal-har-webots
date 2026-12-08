@@ -2,6 +2,10 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-08 — Webots optimization plan
+
+- Documented the challenge-scene identity-attribution audit and the proposed follow-up experiments for activity transitions, stage-specific LiDAR contribution, and inference performance. See [Webots optimization plan](WEBOTS_OPTIMIZATION_PLAN.md).
+
 ## 2026-12-07 — Frozen prediction visualization
 
 - Added an offline OpenCV renderer for the six final test scenes, using receipt-checked A/D-v3 trajectories, recovered RTMO skeletons and action decisions. It labels missing predictions, distinguishes full-frame/ROI/missing pose sources, verifies input RGB and scoring checksums, and checks decoded video lengths and dimensions. It writes timestamped local videos, snapshots and a provenance manifest, without changing frozen results or running inference.

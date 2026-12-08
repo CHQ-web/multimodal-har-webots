@@ -24,6 +24,7 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 
 - [Research protocol](RESEARCH_PROTOCOL.md): experimental conditions, hypotheses, metrics and controls.
 - [Webots dataset and run instructions](WEBOTS_DATASET.md): capture, preprocessing, training, evaluation, and association diagnosis.
+- [Webots 仿真优化计划](WEBOTS_OPTIMIZATION_PLAN.md)：身份归属错误、行为转换、LiDAR 消融和推理性能的后续实验设计。
 - [Development log](CHANGELOG.md): dated changes and experiment outcomes, including limitations.
 - [Python environment versions](requirements-lock.txt): the original detector environment's installed versions; RTMO and TrackEval use separate local environments as described in the dataset guide.
 
