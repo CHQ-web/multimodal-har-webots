@@ -2,6 +2,10 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-09 — Crowded crossing identity audit
+
+- Recorded the frame-level A/D-v3 identity timeline, mixed-identity skeleton window evidence, and scene-level coverage and attribution metrics from frozen predictions. See [crowded crossing identity audit](CROWDED_CROSSING_IDENTITY_AUDIT.md).
+
 ## 2026-12-08 — Webots optimization plan
 
 - Documented the challenge-scene identity-attribution audit and the proposed follow-up experiments for activity transitions, stage-specific LiDAR contribution, and inference performance. See [Webots optimization plan](WEBOTS_OPTIMIZATION_PLAN.md).
