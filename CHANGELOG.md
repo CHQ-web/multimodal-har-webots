@@ -2,6 +2,10 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-12 — Development-only pose window reset
+
+- Added a three-frame persistent pose-change trigger and 32-frame window reconstruction on shared D-v3 inputs. The trigger missed all 15 annotated switches and reproduced A's metrics. In a separate annotation-triggered diagnostic, six outputs resumed after 31 frames, six had the correct class, and one also had the correct track identity. See [window reset ablation](WEBOTS_OPTIMIZATION_PLAN.md#开发集窗口重建消融2026-12-12).
+
 ## 2026-12-11 — Development-only action output hold
 
 - Compared normal and causal three-frame hold outputs on three crowded crossing development scenes with shared D-v3 tracks, RTMO poses and fixed classifier. Pooled joint correctness was 42.27% / 35.99%, wrong-owner rate 43.20% / 44.53%, and coverage 74.64% / 65.10% for normal / held outputs. See [development output ablation](WEBOTS_OPTIMIZATION_PLAN.md#开发集动作暂缓消融2026-12-11).

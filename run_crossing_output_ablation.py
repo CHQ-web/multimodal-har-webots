@@ -1,4 +1,4 @@
-"""Development-only D-v3 comparison with and without a causal output hold."""
+"""Development-only D-v3 comparisons for an output hold and a pose-window reset."""
 
 import argparse
 from collections import defaultdict
@@ -109,7 +109,17 @@ def hold_predictions(tracks, joints, predictions):
     return {key: value for key, value in predictions.items() if key not in blocked}, blocked, decisions
 
 
-def evaluate():
+def predict_segments(entry, segments, model, device):
+    import evaluate_masked_recovery as inference
+
+    with patch.object(inference, 'inputs', return_value=segments):
+        _, predictions, missing = inference.predict(entry, GROUP, {'reference': model}, device)
+    labels = {(frame, tid): value for (frame, (tid, _)), value in predictions['reference'].items()}
+    abstentions = {(frame, tid): reason for (frame, (tid, _)), reason in missing.items()}
+    return labels, abstentions
+
+
+def evaluate(include_reset=False):
     import torch
     import evaluate_baseline_action as scorer
     import evaluate_masked_recovery as inference
@@ -117,6 +127,14 @@ def evaluate():
     from masked_gcn_tcn import ReferenceGCNTCN
     from prepare_masked_recovery import OUT as RECOVERY
 
+    variants = ('A', 'B', 'C') if include_reset else ('A', 'B')
+    output = OUT / 'abc' if include_reset else OUT
+    prior = read_json(OUT / 'summary.json') if include_reset else None
+    if include_reset:
+        import crossing_window_reset as reset
+    events = defaultdict(list)
+    switch_counts = defaultdict(int)
+    diagnostic_events = defaultdict(list)
     base, _ = protocol()
     pose_sha = base['runtime']['models']['pose']['sha256']
     checkpoint = RECOVERY / 'models/reference/best.pth'
@@ -148,10 +166,22 @@ def evaluate():
         b, blocked, decisions = hold_predictions(tracks, joints, a)
         if a.keys() - b.keys() != blocked or any(a.get(key) != value for key, value in b.items()):
             raise ValueError(f'Output hold changed a retained prediction: {scene}')
+        comparisons = [('A', a, abstentions),
+                       ('B', b, {**abstentions, **dict.fromkeys(blocked, 'association_hold')})]
+        if include_reset:
+            resets = reset.find_resets(tracks, joints, OVERLAP, POSE_JUMP, MIN_JOINTS)
+            segments = reset.segmented_inputs(shared_inputs, resets)
+            c, c_missing = predict_segments(entry, segments, model, device)
+            # Any eligible new window carries exactly the corresponding original tensor.
+            if any(a.get(key) != value for key, value in c.items()):
+                raise ValueError(f'Rebuilt history changed a prediction over an identical window: {scene}')
+            for r in resets:
+                if any((f, r['track_id']) in c for f in range(r['frame'], r['frame'] + reset.WINDOW_FRAMES - 1)):
+                    raise ValueError(f'A C window retained pre-reset observations: {scene}')
+            comparisons.append(('C', c, c_missing))
         ground_truth = gt_records(entry)
         scene_results = {}
-        for variant, preds, missing in [('A', a, abstentions),
-                                        ('B', b, {**abstentions, **dict.fromkeys(blocked, 'association_hold')})]:
+        for variant, preds, missing in comparisons:
             with patch.object(scorer, 'read_gt', return_value=ground_truth):
                 audit, extra = scorer.evaluate_scene(scene, entry['frames'], tracks, preds, missing, base)
             if variant == 'A' and entry['split'] == 'validation':
@@ -162,15 +192,56 @@ def evaluate():
             for subset in (entry['split'], 'development'):
                 totals[subset, variant].extend(audit)
                 unmatched[subset, variant].extend(extra)
-        write_json(OUT / 'audits' / f'{scene}.json', dict(scene=scene, split=entry['split'], results=scene_results,
-                   shared_inputs={**expected, 'pose_sha256': sha256(pose_file)}, blocked_outputs=len(blocked),
-                   hold_events=decisions))
+            if variant == 'C':
+                matched, switches = reset.truth_switches(tracks, ground_truth, base['tracking_iou'])
+                review, missed = reset.audit_resets(resets, switches, matched, preds, audit, entry['frames'])
+                for subset in (entry['split'], 'development'):
+                    events[subset].extend(review)
+                    switch_counts[subset] += len(switches)
+        report = dict(scene=scene, split=entry['split'], results=scene_results,
+                      shared_inputs={**expected, 'pose_sha256': sha256(pose_file)}, blocked_outputs=len(blocked),
+                      hold_events=decisions)
+        if include_reset:
+            # This intervention uses ground truth only to diagnose window recovery.
+            # Its outputs do not enter the A/B/C comparison.
+            known_resets = [dict(track_id=s['track_id'], frame=s['confirmed_frame']) for s in switches]
+            diagnostic_segments = reset.segmented_inputs(shared_inputs, known_resets)
+            diagnostic_preds, diagnostic_missing = predict_segments(entry, diagnostic_segments, model, device)
+            with patch.object(scorer, 'read_gt', return_value=ground_truth):
+                diagnostic_audit, _ = scorer.evaluate_scene(scene, entry['frames'], tracks, diagnostic_preds,
+                                                             diagnostic_missing, base)
+            diagnostic, diagnostic_missed = reset.audit_resets(known_resets, switches, matched, diagnostic_preds,
+                                                               diagnostic_audit, entry['frames'])
+            if diagnostic_missed:
+                raise ValueError(f'Confirmed switch did not match diagnostic reset: {scene}')
+            for subset in (entry['split'], 'development'):
+                diagnostic_events[subset].extend(diagnostic)
+            report.update(reset_events=review, ground_truth_switches=switches, missed_switches=missed,
+                          reset_summary=reset.summarize_events(review, len(switches)),
+                          annotated_switch_diagnostic=diagnostic)
+            print('Window resets', scene, len(review), flush=True)
+        write_json(output / 'audits' / f'{scene}.json', report)
         print('Scored', scene, 'suppressed outputs', len(blocked), flush=True)
     summary = {subset: {variant: scorer.summarize(totals[subset, variant], unmatched[subset, variant])
-                        for variant in ('A', 'B')} for subset in ('train', 'validation', 'development')}
-    write_json(OUT / 'summary.json', dict(scope='development only', checkpoint_sha256=checkpoint_sha,
-               parameters=dict(overlap=OVERLAP, pose_jump=POSE_JUMP, minimum_joints=MIN_JOINTS, hold_frames=HOLD_FRAMES),
-               results=summary))
+                        for variant in variants} for subset in ('train', 'validation', 'development')}
+    report = dict(scope='development only', checkpoint_sha256=checkpoint_sha,
+                  parameters=dict(overlap=OVERLAP, pose_jump=POSE_JUMP, minimum_joints=MIN_JOINTS, hold_frames=HOLD_FRAMES),
+                  results=summary)
+    if include_reset:
+        if prior['checkpoint_sha256'] != checkpoint_sha or any(
+            summary[subset][v] != prior['results'][subset][v] for subset in summary for v in ('A', 'B')
+        ):
+            raise ValueError('A/B results differ from the previous development comparison')
+        report['parameters'].update(reset_window_frames=reset.WINDOW_FRAMES, reset_persistence=reset.PERSISTENCE,
+                                    recent_overlap_frames=reset.RECENT_OVERLAP, max_anchor_age=reset.MAX_ANCHOR_AGE,
+                                    event_tolerance=reset.EVENT_TOLERANCE)
+        report['reset_events'] = {subset: reset.summarize_events(events[subset], switch_counts[subset])
+                                  for subset in summary}
+        report['annotated_switch_diagnostic'] = {
+            subset: reset.summarize_events(diagnostic_events[subset], switch_counts[subset])['recovery_all']
+            for subset in summary
+        }
+    write_json(output / 'summary.json', report)
     for subset, values in summary.items():
         for variant, scores in values.items():
             print(subset, variant, 'joint', scores['identity_consistent_correct_rate_all_eligible'],
@@ -179,6 +250,6 @@ def evaluate():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('pose', 'evaluate'))
+    parser.add_argument('stage', choices=('pose', 'evaluate', 'evaluate-abc'))
     args = parser.parse_args()
-    {'pose': prepare_poses, 'evaluate': evaluate}[args.stage]()
+    {'pose': prepare_poses, 'evaluate': evaluate, 'evaluate-abc': lambda: evaluate(include_reset=True)}[args.stage]()
