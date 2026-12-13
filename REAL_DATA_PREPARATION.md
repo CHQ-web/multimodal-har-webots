@@ -1,0 +1,78 @@
+# SAFER-Activities 与 JRDB 训练前准备
+
+## 两套数据各自承担的任务
+
+用 SAFER 的室内非轮椅视频训练动作分类器。用 JRDB 同一场景的相机与 2D LiDAR 做多人跟踪和融合验证。两套数据没有共享的时钟、人物或标定，不能跨库拼接传感器。备选的 Webots 受控实验继续使用原有目录。原有冻结模型、测试场景和评估脚本保持不变。
+
+| 计划书场景 | 优先数据 | 使用边界 |
+|---|---|---|
+| 行走、站立、坐姿 | SAFER normal | 第一轮仅保留 walk / stand / sit 等稳定段，坐下和起身过程另计 |
+| 多人交叉 | JRDB + JRDB-Act | 筛选有连续身份、动作和同步观测的室内静止片段，人工核对交叉事件 |
+| 部分遮挡 | JRDB、SAFER 家庭留出集 | JRDB 用人物遮挡属性，家庭视频还需补标遮挡程度 |
+| 缺失回波 | Webots 或 JRDB 派生实验 | 区分原始无效点、时间失配、人工丢束和丢帧，保留未经改动的对照 |
+
+## 当前清单
+
+2026-12-13 读取 [SAFER 官方目录](https://huggingface.co/datasets/SAFER-Activities/SAFER-Activities) 的固定版本 `5361b20152e822509aadc74d6151240c690197ba`。目录含 467 条室内视频与 60 份 CSV，30 条家庭视频与 5 份 CSV。视频总量分别约 81.56 和 7.98 GiB。这一步核对的是文件名与公开元数据。具体动作和窗口数要以授权后读取的标注及视频为准。部分视频存在未标注黑帧，保留原始时间轴，禁止压缩掉中间空段。
+
+[JRDB 官网](https://jrdb.erc.monash.edu/) 单独公开的测试标签包保存在 `datasets/JRDB/heldout/test_labels.zip`，未解压至开发目录。归档大小 498600976 字节，本地 SHA-256 为 `a6247ef79a5d37033accf0c96128943fb4116ebad9fc10663a8464440646b10d`，ZIP CRC 检查通过。它不提供开发用视频或雷达输入。
+
+## PyCharm 终端操作
+
+从本项目根目录运行 PowerShell。数据根目录默认为 `D:\HAR_Research`，可用环境变量 `HAR_DATA_ROOT` 覆盖。脚本仅在当前进程中配置 Hugging Face 下载缓存，登录信息使用本机客户端管理。脚本不自动接受许可。原始文件、标注、下载凭据和派生数据都保留在本机。
+
+无需账号即可检查目录及接口。没有真实可训练数据时最后一条命令返回退出码 2。
+
+```powershell
+.\.venv\Scripts\python.exe real_data.py audit
+.\.venv\Scripts\python.exe -m unittest test_real_data -v
+.\.venv\Scripts\python.exe prepare_safer_windows.py --smoke
+.\.venv\Scripts\python.exe check_real_training.py
+```
+
+`--smoke` 仅使用本地未标注的 data/test.mp4 做前向检查，结果写入 results/visual_smoke.json，不写训练样本和权重。现有 Webots 训练入口依然读取旧实验目录，请勿用它启动真人训练。
+
+### 获得 SAFER 访问权后
+
+登录本人获批账号，使用最小只读权限。第一步取得官方按人物划分的两个列表，并仅下载开发人物所需的 CSV。检查 manifests/safer_pilot.json，确认人物、类别、大小再取视频。
+
+```powershell
+.\.venv\Scripts\hf.exe auth login
+.\.venv\Scripts\python.exe real_data.py annotations
+.\.venv\Scripts\python.exe real_data.py videos --budget-gib 10
+.\.venv\Scripts\python.exe prepare_safer_windows.py --budget-gib 10
+.\.venv\Scripts\python.exe check_real_training.py
+```
+
+- 10 GiB 是首批原视频预算，未计派生文件。每个录制优先取一个机位。调整预算后，提取阶段传入同一预算。再次运行 audit 也用同一预算以复现相同清单。
+- 按官方训练人物集合内固定哈希顺序选约 20% 人物作验证。同一人物的所有录制和机位只进入一个集合。官方 test 和家庭 OOD 不参与训练、选模、调参。若文件命名、时间格式、列名或官方划分无法核对，先检查导入规则。
+- 检查首批视频中 CSV 时间边界、人物是否唯一、遮挡和动作类别。时间窗内出现竞争轨迹、跨标签或缺失严重时舍弃。单一轨迹仍可能跟错对象，正式训练前需抽查。
+- 按解码时间戳取过去最近一帧映射到 25 Hz。32 帧窗口，训练步长 8，验证步长 16。最长连续缺框 3 帧，总缺框不超过 6 帧，至少 16 帧包含 6 个有效关节。特征为 X[N,32,17,4] 和 motion[N,32,5]。标签顺序 0 行走、1 站立、2 坐姿。
+- 输出在 processed/safer/清单哈希前缀/。训练前检查核对两个集合的来源、人物、三类数量、掩码和文件哈希，并做一次不更新参数的前向检查。它不衡量精度。
+
+### 获得 JRDB 访问权后
+
+在 [JRDB 官网](https://jrdb.erc.monash.edu/register/) 登录，先选择一条属于开发集且有相应模态的室内静止序列。按 manifests/jrdb_intake.csv 的本地约定整理，实际下载包若有版本差异先核对目录。只导入配套的原始 bag 与时间表。可在不同机位检查 2D 框与动作标注的映射，勿将全景框直接套用在单个机位。
+
+```text
+datasets/JRDB/development/
+  rosbags/<sequence>.bag
+  timestamps/<sequence>/frames_img.json
+  images/<camera>/<sequence>/
+  calibration/
+  labels/labels_2d/
+  labels/labels_2d_social/
+```
+
+使用独立的 rosbags 0.11.11 环境。安装清单存于 manifests/ros-requirements.txt。以下命令会从已放入开发目录的首个包读取序列名。
+
+```powershell
+$bag = Get-ChildItem -LiteralPath 'D:\HAR_Research\datasets\JRDB\development\rosbags' -Filter '*.bag' -File | Sort-Object Name | Select-Object -First 1
+if ($bag) { & 'D:\HAR_Research\tools\ros\Scripts\python.exe' prepare_jrdb.py $bag.BaseName --max-age-ms 50 }
+```
+
+[原始激光提取参考](https://github.com/RWTHVision/2D_lidar_person_detection/blob/master/dr_spaam/bin/setup_jrdb_dataset.py) 使用 segway/scan_multi。此处以 ROS bag 时间和图像时间表做因果匹配，只取不晚于图像的最近一次扫描。50 ms 是待用开发集核验的初始上限。scan_idx=-1 表示时间无匹配，不得直接以 -1 索引数组。valid 标示束级有效性。时间匹配成功之后仍须核对时钟、内外参、坐标方向、可见范围和标签覆盖率，再做投影与融合。双 SICK 合并扫描不同于 Webots 单平面单传感器设置，需分开报告。
+
+## 授权与研究记录
+
+SAFER 使用 CC BY-NC-SA 4.0，按[数据卡](https://huggingface.co/datasets/SAFER-Activities/SAFER-Activities)和访问条款执行。JRDB 按下载协议使用。计划书第 3.2.3、4.3 节及最终报告应注明二次使用公开真人数据、受试者划分、访问控制、保留方式和校方伦理要求。真人离线验证为补充证据，不能替代实体设备部署验证。

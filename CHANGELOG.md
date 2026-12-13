@@ -2,6 +2,11 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-13 — Public dataset preparation
+
+- Added a SAFER catalog and subject split checks, a development window extractor, a training readiness check and a separate JRDB scan alignment tool. No real-data training or benchmark scoring was run.
+- Verified the local unlabelled video interface on 40 frames with 11 windows, plus a synthetic ROS1 bag round trip. See [setup and data boundaries](REAL_DATA_PREPARATION.md).
+
 ## 2026-12-12 — Development-only pose window reset
 
 - Added a three-frame persistent pose-change trigger and 32-frame window reconstruction on shared D-v3 inputs. The trigger missed all 15 annotated switches and reproduced A's metrics. In a separate annotation-triggered diagnostic, six outputs resumed after 31 frames, six had the correct class, and one also had the correct track identity. See [window reset ablation](WEBOTS_OPTIMIZATION_PLAN.md#开发集窗口重建消融2026-12-12).

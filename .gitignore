@@ -1,6 +1,13 @@
 # Generated data, models and results stay local (not source code).
 /data/
 /results/
+/datasets/
+/processed/
+/manifests/
+/HAR_Research/
+*.bag
+*.mcap
+*.pcd
 .venv*/
 venv/
 __pycache__/
