@@ -3,10 +3,10 @@ import json
 from pathlib import Path
 import argparse
 
-from real_data import BASE, CLASSES, LAB, checksum
+from real_data import BASE, CLASSES, LAB, checksum, pose_root
 
 
-def check(base):
+def check(base,pose_device="cpu"):
     manifest=base/"manifests/safer_pilot.json"
     plan=json.loads(manifest.read_text(encoding="utf8"))
     if not plan["videos"]:
@@ -14,7 +14,7 @@ def check(base):
     if not all(s["available"] for s in plan["videos"]):
         return {"ready":False,"reason":"Missing verified development videos"}
     digest=checksum(manifest)
-    folder=base/"processed/safer"/digest[:16]
+    folder=pose_root(base,pose_device)/digest[:16]
     if not (folder/"windows.json").is_file():
         return {"ready":False,"reason":"Build windows for this exact pilot first"}
     import numpy as np
@@ -22,6 +22,9 @@ def check(base):
     from masked_gcn_tcn import MaskedGCNTCN
     from prepare_safer_windows import check_features
     spec=json.loads((folder/"windows.json").read_text(encoding="utf8"))
+    if spec.get("pose_device","cpu") != pose_device or (pose_device=="cuda" and
+            spec.get("rtmo",{}).get("provider")!="CUDAExecutionProvider"):
+        raise ValueError("Unexpected pose device or provider")
     if spec["pilot_sha256"]!=digest or spec["test_used"] or tuple(spec["classes"])!=CLASSES:
         raise ValueError("Window manifest mismatch")
     expected={}
@@ -58,6 +61,8 @@ def check(base):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,default=BASE)
-    status=check(parser.parse_args().root.resolve())
+    parser.add_argument("--pose-device",choices=("cpu","cuda"),default="cpu")
+    args=parser.parse_args()
+    status=check(args.root.resolve(),args.pose_device)
     print(json.dumps(status,indent=2))
     raise SystemExit(0 if status["ready"] else 2)

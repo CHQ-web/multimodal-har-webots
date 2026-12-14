@@ -2,6 +2,13 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-14 — SAFER data verification and GPU pose extraction
+
+- Added optional CUDA RTMO inference for SAFER with separate outputs and device-aware readiness checks. A 40-frame local video smoke test using the initial CUDA path produced 11 windows and both models returned 11 × 3 logits. The frozen benchmark and default CPU worker remain unchanged.
+- Added selective BGR retrieval, one-frame prefetch, in-memory RTMO input and progress reporting for subsequent SAFER GPU jobs. Verified identical timestamps and pixels on 77 samples and identical RTMO outputs for four boxes on one image using CPU inference. Full-batch performance of the new path remains unmeasured.
+- Verified the official subject lists, 48 annotation files and all 48 selected videos (8.57 GiB). The development split contains 34 training and 14 validation videos. See the [annotation counts and progress guide](REAL_DATA_PREPARATION.md#safer-首批开发视频与下载进度).
+- Added per-file verification progress and a regression test for numbered empty rows in the published annotations. No test videos were included.
+
 ## 2026-12-13 — Public dataset preparation
 
 - Added a SAFER catalog and subject split checks, a development window extractor, a training readiness check and a separate JRDB scan alignment tool. No real-data training or benchmark scoring was run.

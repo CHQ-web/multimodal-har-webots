@@ -4,7 +4,13 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
-## Current status (2026-12-07)
+## SAFER development data (2026-12-14)
+
+The first verified batch contains 34 training videos and 14 validation videos, with subjects separated across the two groups. The [preparation guide](REAL_DATA_PREPARATION.md) explains how to download this subset with authorized access and check the resulting windows. Only the code and documentation are published here.
+
+RTMO runs on CPU by default. Use `--pose-device cuda` for both extraction and readiness checks to select the separate GPU output directory. New GPU runs pass frames directly to RTMO in memory. Run `.\view_safer_pose.cmd --pose-device cuda` in a second Windows terminal to see progress. The progress record cannot restore an interrupted run.
+
+## Webots status (2026-12-07)
 
 - Implemented detection, tracking, pose extraction/association, Webots synchronized RGB/2D LiDAR capture, structural QA, labeled windows and GCN-TCN training.
 - A/B/C/D association variants implemented; frozen first held-out comparison completed. All four have HOTA 85.24%, IDF1 87.63%, IDSW 2 and matched-prediction macro-F1 24.84%. This is a null result, not evidence of fusion improvement.

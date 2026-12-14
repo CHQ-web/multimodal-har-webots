@@ -6,16 +6,59 @@ import contextlib
 import io
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
+import cv2
 import numpy as np
 
 from prepare_jrdb import causal_pairs
-from prepare_safer_windows import stable_windows, check_features
+from prepare_safer_windows import CudaPose, frames25, prefetch, sample_times, stable_windows, check_features
 from real_data import (LAB, OOD, REPO, SPLITS, assign_splits, match_views, normal_id,
                        pilot, segments, prepare, checksum, write_json)
 
 
 class PreparationTests(unittest.TestCase):
+    def test_sparse_timestamps(self):
+        class Video:
+            timestamps=[0,33,75,81,110,140,198,235,320,360,400]
+            def __init__(self):
+                self.i=-1
+                self.retrieved=[]
+            def isOpened(self): return True
+            def grab(self):
+                self.i+=1
+                return self.i<len(self.timestamps)
+            def get(self,key): return self.timestamps[self.i]
+            def retrieve(self):
+                self.retrieved.append(self.i)
+                return True,self.i
+            def release(self): pass
+        v=Video()
+        times=sample_times([(0,81,0),(280,321,1),(400,440,2)])
+        with patch("prepare_safer_windows.cv2.VideoCapture",return_value=v):
+            actual=list(prefetch(frames25("test",times)))
+        self.assertEqual(actual,[(0,0,0,0),(1,40,33,1),(2,80,75,2),
+                                 (7,280,235,7),(8,320,320,8),(10,400,400,10)])
+        self.assertNotIn(5,v.retrieved)
+
+    def test_in_memory_pose_matches_png(self):
+        from benchmark_pose_worker import process
+        class Body:
+            pose_model=type("Pose",(),{})()
+            def __call__(self,frame):
+                k=np.linspace([30,40],[200,350],17).reshape(1,17,2)
+                return k,np.full((1,17),.95)
+        pose=CudaPose.__new__(CudaPose)
+        pose.body=Body()
+        image=np.zeros((720,1280,3),np.uint8)
+        tracks=[dict(track_id=9,box=[25,30,210,370]),dict(track_id=12,box=[700,20,720,50])]
+        with tempfile.TemporaryDirectory() as td:
+            png=str(Path(td)/"frame.png")
+            self.assertTrue(cv2.imwrite(png,image))
+            expected=process(pose.body,dict(rgb=png,tracks=tracks))["poses"]
+        with patch("cv2.imread",side_effect=AssertionError),patch("cv2.imwrite",side_effect=AssertionError):
+            self.assertEqual(pose.run_image(image,tracks),expected)
+
     def test_catalog_and_integrity(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             base=Path(tmp)
@@ -66,6 +109,7 @@ class PreparationTests(unittest.TestCase):
             path=Path(tmp)/"labels.csv"
             path.write_text("session,Action,Start Time,End Time\n"
                             "1,walk,00:00:00.000,00:00:01.280\n"
+                            "108,,,\n"
                             "2,sitting down,00:00:01.280,00:00:05.000\n"
                             "3,sit,00:00:05.000,00:00:07.000\n"
                             "4,stand,00:00:06.800,00:00:08.800\n"
@@ -97,6 +141,15 @@ class PreparationTests(unittest.TestCase):
                 spec["splits"][split]=dict(sha256=checksum(path))
             write_json(out/"windows.json",spec)
             self.assertTrue(check(root)["ready"])
+            self.assertFalse(check(root,"cuda")["ready"])
+            import shutil
+            gpu=root/"processed/safer_cuda"/digest[:16]
+            shutil.copytree(out,gpu)
+            with self.assertRaises(ValueError):
+                check(root,"cuda")
+            write_json(gpu/"windows.json",dict(spec,pose_device="cuda",
+                                               rtmo={"provider":"CUDAExecutionProvider"}))
+            self.assertTrue(check(root,"cuda")["ready"])
             spec["test_used"]=True
             write_json(out/"windows.json",spec)
             with self.assertRaises(ValueError):

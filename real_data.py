@@ -21,6 +21,10 @@ TAGS = {"walk": 0, "walking": 0, "stand": 1, "standing": 1, "sit": 2, "sitting":
 GIB = 1024**3
 
 
+def pose_root(base, device):
+    return base / "processed" / {"cpu": "safer", "cuda": "safer_cuda"}[device]
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -124,6 +128,9 @@ def segments(path):
         for row in reader:
             if not any(x.strip() for x in row):
                 continue
+            # Some released CSVs contain numbered spacer rows like "108,,,".
+            if len(row)>max(ai,si,ei) and not any(row[j].strip() for j in (ai,si,ei)):
+                continue
             a,b = time_ms(row[si]),time_ms(row[ei])
             if b <= a:
                 raise ValueError(f"Invalid action boundaries in {path}")
@@ -173,12 +180,25 @@ def fetch(folder, revision, items, keys):
     missing = sum(items[k]["size"] for k in keys if not safe_child(folder,k).exists())
     if shutil.disk_usage(folder).free < 25*GIB + 2*missing:
         raise RuntimeError("Insufficient disk space including staging allowance")
-    for key in keys:
+    total = sum(items[k]["size"] for k in keys)
+    done = 0
+    video_job = bool(keys) and all(k.endswith(".mp4") for k in keys)
+    def report(stage, index, key):
+        if video_job:
+            write_json(folder.parent.parent/"manifests/safer_transfer.json",
+                       dict(pid=os.getpid(),stage=stage,current=Path(key).name,
+                            verified=index,files=len(keys),verified_bytes=done,total_bytes=total))
+    for i, key in enumerate(keys,1):
         dest = safe_child(folder,key)
+        report("checking" if dest.exists() else "downloading",i-1,key)
         if not dest.exists():
+            print(f"[{i}/{len(keys)}] Downloading {dest.name}", flush=True)
             hf_hub_download(repo_id=REPO,repo_type="dataset",revision=revision,filename=key,
                             local_dir=folder,token=True)
         verify(dest,items[key])
+        done += items[key]["size"]
+        report("complete" if i==len(keys) else "verified",i,key)
+        print(f"[{i}/{len(keys)}] Verified {done*100/total:.1f}% of batch bytes",flush=True)
 
 
 def prepare(base, action="audit", budget=10):

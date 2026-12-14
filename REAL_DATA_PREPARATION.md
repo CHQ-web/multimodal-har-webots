@@ -17,6 +17,20 @@
 
 [JRDB 官网](https://jrdb.erc.monash.edu/) 单独公开的测试标签包保存在 `datasets/JRDB/heldout/test_labels.zip`，未解压至开发目录。归档大小 498600976 字节，本地 SHA-256 为 `a6247ef79a5d37033accf0c96128943fb4116ebad9fc10663a8464440646b10d`，ZIP CRC 检查通过。它不提供开发用视频或雷达输入。
 
+### SAFER 首批开发视频与下载进度
+
+2026-12-14 已核对两份官方人物划分列表和 48 份开发标注。10 GiB 预算选出 48 段视频，共 9,206,501,409 字节（8.57 GiB）。下表按标注中的稳定动作段计数。同一段可以产生多个 32 帧窗口，也可能因缺框或骨架质量不足而被舍弃。
+
+| 集合 | 视频 | 行走段 | 站立段 | 坐姿段 |
+|---|---:|---:|---:|---:|
+| 训练 | 34 | 383 | 201 | 167 |
+| 验证 | 14 | 157 | 96 | 45 |
+| 合计 | 48 | 540 | 297 | 212 |
+
+下载时在数据根目录的 `manifests/safer_transfer.json` 查看当前文件名和已校验数量。进度按 `verified_bytes / total_bytes` 计算，未完成的文件不计入。下载按文件名排序，与 `safer_pilot.json` 的选取顺序不同，核对大小时请按文件名匹配。进程意外停止后可重新运行下面的 `videos` 命令，已存在的文件会重新校验。完成后在 `manifests/data_status.json` 核对 `pilot_verified` 和 `pilot_videos` 是否均为 48。
+
+Windows 上双击 `view_safer_pose.cmd` 可查看 CPU 版骨架提取进度。在 PyCharm 的 PowerShell 终端运行 `.\view_safer_pose.cmd --pose-device cuda --once` 可查看 GPU 版一次。新启动的 GPU 任务每隔约 5 秒在临时目录更新 `progress.json`，记录已处理的标注帧数、平均速度和耗时。一分钟后开始估算剩余时间，实际总耗时还受视频间隔和恢复次数影响。进度文件不能用于断点恢复。旧版和 CPU 版仍通过打开的视频文件和临时帧估计进度。关闭查看器不会影响提取任务。
+
 ## PyCharm 终端操作
 
 从本项目根目录运行 PowerShell。数据根目录默认为 `D:\HAR_Research`，可用环境变量 `HAR_DATA_ROOT` 覆盖。脚本仅在当前进程中配置 Hugging Face 下载缓存，登录信息使用本机客户端管理。脚本不自动接受许可。原始文件、标注、下载凭据和派生数据都保留在本机。
@@ -49,6 +63,40 @@
 - 检查首批视频中 CSV 时间边界、人物是否唯一、遮挡和动作类别。时间窗内出现竞争轨迹、跨标签或缺失严重时舍弃。单一轨迹仍可能跟错对象，正式训练前需抽查。
 - 按解码时间戳取过去最近一帧映射到 25 Hz。32 帧窗口，训练步长 8，验证步长 16。最长连续缺框 3 帧，总缺框不超过 6 帧，至少 16 帧包含 6 个有效关节。特征为 X[N,32,17,4] 和 motion[N,32,5]。标签顺序 0 行走、1 站立、2 坐姿。
 - 输出在 processed/safer/清单哈希前缀/。训练前检查核对两个集合的来源、人物、三类数量、掩码和文件哈希，并做一次不更新参数的前向检查。它不衡量精度。
+
+### 在 RTX 4050 上启用 RTMO GPU 推理
+
+默认仍为 CPU 姿态估计。仅在新的 SAFER 进程中指定 `--pose-device cuda`。运行中的进程无法切换设备。当前实现到整批结束才写出窗口，中途停止会丢失尚未保存的样本。不要为切换设备中断当前批次。
+
+本机已完成下列安装。在新的 Windows 环境中，仅需在项目根目录向空的独立目录安装一次。主环境需有与本项目兼容的 CUDA 版 PyTorch、rtmlib 和 ONNX Runtime 的通用依赖。独立目录仅在 GPU 模式导入 onnxruntime 时使用，不卸载 CPU 版。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --target .venv-rtmo-cuda --no-deps --only-binary=:all: onnxruntime-gpu==1.23.2
+```
+
+先用本地 test.mp4 检查 40 帧。脚本按 [ONNX Runtime 官方 CUDA 说明](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html#compatibility-with-pytorch) 先加载 PyTorch。确认输出包含 RTMO 的 `CUDAExecutionProvider`。若会话退回仅 CPU，脚本会报错退出。少数图节点仍可由 CPU 处理。
+
+```powershell
+.\.venv\Scripts\python.exe prepare_safer_windows.py --smoke --pose-device cuda
+```
+
+下一批正式提取时运行第一行。在另一个终端运行第二行查看进度。提取成功后运行第三行检查训练输入。
+
+```powershell
+.\.venv\Scripts\python.exe -u prepare_safer_windows.py --budget-gib 10 --pose-device cuda
+.\view_safer_pose.cmd --pose-device cuda
+.\.venv\Scripts\python.exe check_real_training.py --pose-device cuda
+```
+
+GPU 版仍使用 RTMO-s 和原有骨架恢复策略，结果写在 `processed/safer_cuda/<清单哈希前缀>/`，CPU 版写在 `processed/safer/<清单哈希前缀>/`。用 `windows.json` 核实设备。切换推理后端可能引起小数值差异，同一对照实验请统一使用同一套窗口。
+
+### 视频解码与图像传递
+
+下次启动 GPU 提取时会自动使用内存传帧。已启动的任务沿用启动时加载的代码。无需改动原视频或重新下载数据。
+
+- 顺序读取视频时间戳，保留 25 Hz 采样和 80 ms 的历史帧时限。对不可能用于标注采样的帧省去 BGR 图像转换。压缩视频仍可能需要解码参考帧。
+- GPU 模式最多提前准备一个采样帧，按原顺序运行检测与跟踪。RTMO 直接读取 1280 × 720 BGR 图像，取消中间 PNG 的压缩、写盘、读取和解压。CPU 进程保留原 PNG 接口。
+- 本地短片与 SAFER 首段抽查共 77 个采样点，采样时刻、来源时间戳和缩放后像素均一致。用 CPU 版 RTMO 在 bus.jpg 上核对 4 个框，整帧匹配、裁剪恢复和缺失结果均与原流程一致。尚未评估新版完整 GPU 批次的耗时。
 
 ### 获得 JRDB 访问权后
 
