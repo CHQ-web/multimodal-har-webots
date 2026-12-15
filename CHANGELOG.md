@@ -2,6 +2,11 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-15 — SAFER window inspection and H.264 decoding
+
+- Verified 6,933 windows from the initial CUDA extraction. Training contains 1,508 walking, 2,253 standing and 2,102 sitting windows. Validation contains 289, 427 and 354 respectively. Added an offline browser for inspecting labels, poses and missing joints.
+- Added a [two-clip decoding benchmark](REAL_DATA_PREPARATION.md#复测-h264-解码与-720p-输入准备速度). With reusable color converters, CPU decoding delivered 88.09 and 127.90 FPS for 720p inputs. NVDEC delivered 47.22 and 65.84 FPS. All prepared image hashes matched within each clip. These timings exclude inference and do not establish an end-to-end speedup.
+
 ## 2026-12-14 — SAFER data verification and GPU pose extraction
 
 - Added optional CUDA RTMO inference for SAFER with separate outputs and device-aware readiness checks. A 40-frame local video smoke test using the initial CUDA path produced 11 windows and both models returned 11 × 3 logits. The frozen benchmark and default CPU worker remain unchanged.

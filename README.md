@@ -4,11 +4,15 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
-## SAFER development data (2026-12-14)
+## SAFER development data (2026-12-15)
 
 The first verified batch contains 34 training videos and 14 validation videos, with subjects separated across the two groups. The [preparation guide](REAL_DATA_PREPARATION.md) explains how to download this subset with authorized access and check the resulting windows. Only the code and documentation are published here.
 
 RTMO runs on CPU by default. Use `--pose-device cuda` for both extraction and readiness checks to select the separate GPU output directory. New GPU runs pass frames directly to RTMO in memory. Run `.\view_safer_pose.cmd --pose-device cuda` in a second Windows terminal to see progress. The progress record cannot restore an interrupted run.
+
+The first CUDA batch yielded 5,863 training windows and 1,070 validation windows. Run `.\.venv\Scripts\python.exe browse_safer.py` to inspect the normalized poses, action labels and missing joints in each 32-frame window. The browser reads completed CUDA outputs by default and accepts `--pose-device cpu` for CPU outputs.
+
+The [H.264 benchmark](REAL_DATA_PREPARATION.md#复测-h264-解码与-720p-输入准备速度) compares OpenCV, PyAV software decoding and NVIDIA NVDEC on two training clips. It measures video input preparation only. The default extractor still uses OpenCV.
 
 ## Webots status (2026-12-07)
 

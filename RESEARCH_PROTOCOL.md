@@ -51,3 +51,9 @@ The occlusion recovery ablation independently compares unchanged D-v2 tracks, ca
 Use only subjects from the official SAFER training list for classifier development. Assign all recordings of each subject to one split before building windows. Reserve the official test subjects and household recordings for independent evaluation. Keep JRDB sensor observations within their own synchronized sequences. The frozen Webots experiments and their reported scores remain unchanged.
 
 Use the same manifest, pose backend and extracted windows for all arms of a classifier comparison. Record the manifest hash, runtime provider and frame handling method. Count labelled intervals and accepted 32-frame windows separately. The CPU and CUDA paths use separate output directories. The short [input checks](REAL_DATA_PREPARATION.md#视频解码与图像传递) establish compatibility on the inspected samples only. A throughput comparison requires timing equivalent sequences under matched conditions.
+
+### SAFER input benchmark (2026-12-15)
+
+Use two H.264 training clips at 25 Hz. For each clip, compare identical spans of 120 consecutive frames after warm-up. Report the median of three timed runs per method. Separate decoding to device memory, transfer to host memory and preparation of 1280 × 720 BGR images. Check timestamps during each run and compare the prepared image hashes outside the timed region. Compare each conversion method against its own round's OpenCV baseline.
+
+The benchmark excludes detection, tracking and pose estimation. Keep these timings separate from the frozen Webots throughput measurements. The skeleton browser displays the annotation associated with each window. Its labels cannot be counted as predictions.
