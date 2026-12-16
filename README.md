@@ -4,6 +4,14 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
+## Real-data development experiments (2026-12-16)
+
+- [SAFER training and joint dropout](SAFER_TRAINING.md) covers quality checks, two classifiers and paired validation at six missingness levels. The augmented GCN-TCN achieved 93.93% validation Macro-F1 at natural missingness and 92.91% after removing half of the visible joints. Box motion remained available.
+- [Pilot preparation](JRDB_ALTERNATIVES.md) describes three MOT sequences and one Semantic2D recording. See [MOT pose recovery](MOT_CROP_ABLATION.md) and [Semantic2D pose recovery](SEMANTIC2D_CROP_ABLATION.md) for same-frame comparisons and local video export.
+- [Semantic2D projection checks](SEMANTIC2D_CALIBRATION.md) and [floor contacts](SEMANTIC2D_CONTROLS.md) cover exploratory geometry. The contact check requires separate local annotations. The [RGB tracking baseline](SEMANTIC2D_VISUAL.md) does not use LiDAR for inference.
+
+These studies use separate datasets and local group names. The [protocol](RESEARCH_PROTOCOL.md) distinguishes them from the frozen Webots comparison.
+
 ## SAFER development data (2026-12-15)
 
 The first verified batch contains 34 training videos and 14 validation videos, with subjects separated across the two groups. The [preparation guide](REAL_DATA_PREPARATION.md) explains how to download this subset with authorized access and check the resulting windows. Only the code and documentation are published here.

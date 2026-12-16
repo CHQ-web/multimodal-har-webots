@@ -57,3 +57,12 @@ Use the same manifest, pose backend and extracted windows for all arms of a clas
 Use two H.264 training clips at 25 Hz. For each clip, compare identical spans of 120 consecutive frames after warm-up. Report the median of three timed runs per method. Separate decoding to device memory, transfer to host memory and preparation of 1280 × 720 BGR images. Check timestamps during each run and compare the prepared image hashes outside the timed region. Compare each conversion method against its own round's OpenCV baseline.
 
 The benchmark excludes detection, tracking and pose estimation. Keep these timings separate from the frozen Webots throughput measurements. The skeleton browser displays the annotation associated with each window. Its labels cannot be counted as predictions.
+
+### Real-data development comparisons (2026-12-16)
+
+Keep the original Webots conditions and first held-out results fixed. The following group letters are local to each development experiment.
+
+- **SAFER classification.** A and B use the reference and masked classifiers. C and D train the same respective architectures from scratch with per-window deletion probabilities drawn uniformly from 0 to 0.4. Match subject splits, training batch order and seeds. Choose checkpoints by validation Macro-F1 on the original windows, breaking ties by lower loss.
+- **SAFER robustness.** Keep motion fixed. Evaluate 0% once and remove 10%, 20%, 30%, 40% and 50% of visible window-frame-joint entries using nested masks shared by all four models for each seed from 2026 through 2030. Zero all four joint channels. Report the mean and sample standard deviation over masks. Overlapping windows may use different masks for the same frame. These repeats quantify mask variability only.
+- **MOT and Semantic2D pose recovery.** A uses full-frame poses, B adds crop recovery, and C applies spatial checks to the shared crop candidates. Keep the original track observations as the denominator and count poses with at least six valid joints. Inspect disagreements on the same frame and ID. Keep coverage, identity accuracy and action recognition separate.
+- **Semantic2D geometry.** Evaluate floor-contact proxies separately from tracking. Preserve the original labels and report post hoc corrections separately. No cross-dataset time alignment or person matching is assumed.

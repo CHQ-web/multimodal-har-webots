@@ -1,5 +1,9 @@
 # SAFER-Activities 与 JRDB 训练前准备
 
+当前 CUDA 批次已生成真人动作窗口。请使用 [SAFER 质量核验和双模型训练](SAFER_TRAINING.md) 的入口，原 Webots 训练入口保持独立。
+
+2026-12-16 更新：JRDB 原始开发数据暂不可用。当前采用 [SAFER、MOT 与 Semantic2D 组合开发集](JRDB_ALTERNATIVES.md)。以下 JRDB 步骤保留作日后接入参考。
+
 ## 两套数据各自承担的任务
 
 用 SAFER 的室内非轮椅视频训练动作分类器。用 JRDB 同一场景的相机与 2D LiDAR 做多人跟踪和融合验证。两套数据没有共享的时钟、人物或标定，不能跨库拼接传感器。备选的 Webots 受控实验继续使用原有目录。原有冻结模型、测试场景和评估脚本保持不变。

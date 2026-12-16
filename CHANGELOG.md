@@ -2,6 +2,12 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-16 — SAFER dropout training and real-video pose recovery
+
+- Added SAFER quality checks, paired classifier training and replay of six random joint removal levels. At 50% additional removal, augmentation increased validation Macro-F1 from 57.06% to 92.91% for GCN-TCN and from 38.08% to 84.29% for Masked GCN-TCN. With no added removal, the masked model fell from 90.96% to 86.05% after augmentation.
+- Added MOT and Semantic2D extraction, crop caches and synchronized comparison videos. With spatial filtering, the share of observations with at least six valid joints rose from 45.46% to 77.97% across 19,790 MOT observations and from 24.46% to 41.37% across 33,165 Semantic2D observations. Coverage alone cannot establish correct identity assignment.
+- Added Semantic2D scan timing and projection diagnostics. The floor-contact check covers 23 local annotations in 13 frames. Geometry remains unverified for fusion.
+
 ## 2026-12-15 — SAFER window inspection and H.264 decoding
 
 - Verified 6,933 windows from the initial CUDA extraction. Training contains 1,508 walking, 2,253 standing and 2,102 sitting windows. Validation contains 289, 427 and 354 respectively. Added an offline browser for inspecting labels, poses and missing joints.
