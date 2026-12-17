@@ -1,0 +1,9 @@
+{
+  "title": "SAFER validation replay of four frozen joint-dropout classifiers",
+  "primary_metric": "mean_level_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Frozen replay only. No training, candidate edits, network requests or test split."
+}

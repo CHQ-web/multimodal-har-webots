@@ -1,0 +1,9 @@
+{
+  "title": "MOT development person detection and ByteTrack replay",
+  "primary_metric": "person_f1",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Fixed development subset only. Evaluate the cached person detections, never tune the tracker or edit labels."
+}

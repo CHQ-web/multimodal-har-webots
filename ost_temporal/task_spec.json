@@ -1,0 +1,9 @@
+{
+  "title": "SAFER matched temporal backbone validation",
+  "primary_metric": "clean_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 1200,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Fixed validation and paired input perturbations only. No test data or training."
+}

@@ -2,6 +2,12 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-17 — Validation replay, detector comparisons and second-round preparation
+
+- Replayed the four SAFER joint-dropout classifiers using the offline Open-ScientistTwo evaluator. All 104 run rows and 24 summary rows matched the archived numeric results. Added input ablations, consecutive feature outages and a temporal comparison. On the same 1,070 unmodified validation windows, GCN-TCN reached 93.93% Macro-F1 and GCN-LSTM reached 81.93% with the specified training settings.
+- Compared five detector and resolution combinations on 1,929 MOT development frames. At confidence and IoU thresholds of 0.50, RF-DETR Nano at 384 reached 41.18% person F1 and YOLO11n at 640 reached 40.76%. Added separate tracking replay and paired detector timing.
+- Added DarkAct clip checks, resumable pose extraction and UP-Fall download and indexing tools. All 1,358 selected DarkAct RGB training clips passed the technical checks. Pose coverage and final training counts remain open.
+
 ## 2026-12-16 — SAFER dropout training and real-video pose recovery
 
 - Added SAFER quality checks, paired classifier training and replay of six random joint removal levels. At 50% additional removal, augmentation increased validation Macro-F1 from 57.06% to 92.91% for GCN-TCN and from 38.08% to 84.29% for Masked GCN-TCN. With no added removal, the masked model fell from 90.96% to 86.05% after augmentation.

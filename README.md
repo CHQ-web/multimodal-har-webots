@@ -4,6 +4,20 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
+## Second-round data preparation (2026-12-17)
+
+[DarkAct and UP-Fall preparation](ROUND2_DATA.md) explains how to check the local training manifests and follow extraction progress. DarkAct passed video checks for 1,358 RGB training clips. The 30,055 candidate windows still need action-boundary and skeleton quality checks. Generated reports and plots linked under `results/` are local artifacts and are excluded from Git.
+
+## MOT detector comparison with Open-ScientistTwo
+
+[RF-DETR Nano, YOLO11n and YOLO26n](MOT_DETECTOR_COMPARISON.md) covers frame-level person detection, fixed ByteTrack replay and paired RTX 4050 latency on three development sequences.
+
+## SAFER validation replay with Open-ScientistTwo
+
+[Run the offline A/B/C/D verification](OST_SAFER.md) with the PyCharm project interpreter. The adapter snapshots the original model definitions, checks the four local checkpoints and compares fresh predictions with the archived validation metrics. It uses the third-party Open-ScientistTwo evaluator and claim verifier without invoking research agents.
+
+The [input comparison](SAFER_MODALITIES.md) covers retrained single-input classifiers and frozen branch removal. [Continuous outages](SAFER_OCCLUSION.md) tests missing feature intervals. The [temporal comparison](SAFER_TEMPORAL.md) evaluates GCN-TCN and GCN-LSTM on the same validation windows.
+
 ## Real-data development experiments (2026-12-16)
 
 - [SAFER training and joint dropout](SAFER_TRAINING.md) covers quality checks, two classifiers and paired validation at six missingness levels. The augmented GCN-TCN achieved 93.93% validation Macro-F1 at natural missingness and 92.91% after removing half of the visible joints. Box motion remained available.

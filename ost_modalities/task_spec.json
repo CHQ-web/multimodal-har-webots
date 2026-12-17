@@ -1,0 +1,9 @@
+{
+  "title": "SAFER pose and bounding-box channel ablation",
+  "primary_metric": "mean_level_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Local validation only. Frozen checkpoints, no edits, test split or remote services."
+}

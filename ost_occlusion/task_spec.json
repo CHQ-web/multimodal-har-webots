@@ -1,0 +1,9 @@
+{
+  "title": "SAFER continuous feature outages on fixed validation windows",
+  "primary_metric": "outage_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 1200,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Offline replay only. Keep checkpoints fixed. Never run a held-out split."
+}

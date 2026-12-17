@@ -66,3 +66,11 @@ Keep the original Webots conditions and first held-out results fixed. The follow
 - **SAFER robustness.** Keep motion fixed. Evaluate 0% once and remove 10%, 20%, 30%, 40% and 50% of visible window-frame-joint entries using nested masks shared by all four models for each seed from 2026 through 2030. Zero all four joint channels. Report the mean and sample standard deviation over masks. Overlapping windows may use different masks for the same frame. These repeats quantify mask variability only.
 - **MOT and Semantic2D pose recovery.** A uses full-frame poses, B adds crop recovery, and C applies spatial checks to the shared crop candidates. Keep the original track observations as the denominator and count poses with at least six valid joints. Inspect disagreements on the same frame and ID. Keep coverage, identity accuracy and action recognition separate.
 - **Semantic2D geometry.** Evaluate floor-contact proxies separately from tracking. Preserve the original labels and report post hoc corrections separately. No cross-dataset time alignment or person matching is assumed.
+
+### Additional development comparisons (2026-12-17)
+
+These comparisons retain the original Webots protocol and frozen test results.
+
+- **SAFER.** Use the same subject-separated validation windows for all replays. Distinguish retrained single-input models from disabling a branch after training. Report simulated feature outages separately from observed occlusion. Match the graph encoder design, data order, augmentation and checkpoint selection rule for the temporal comparison.
+- **MOT.** Compare detections on MOT17-02, MOT17-11 and MOT20-01. Use one-to-one frame matching at IoU 0.50 and report confidence 0.50 as the primary detection point. Keep the ByteTrack input floor at 0.10 for the main comparison. Treat other floors as exploratory. Frame-level track box scores cannot establish identity continuity.
+- **Second-round inputs.** Preserve the published train and test lists. Restrict DarkAct extraction to the three selected RGB training categories. Check stable activity boundaries and usable joint coverage before counting training windows. Keep the UP-Fall source frame clock separate until timing is verified. Never combine independent camera views across split boundaries.
