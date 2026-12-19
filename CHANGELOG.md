@@ -2,6 +2,16 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-19 — Semantic2D association and paired windows
+
+- Added scan synchronization, visual recovery, L1–L11 association studies and offline review tools. The floor analyses use per-beam semantics for scoring after association. The person label cannot identify an individual.
+- Built 892 candidate windows. The lobby contributed 118 training and 30 validation windows after filtering. Another 526 lobby windows remain isolated and 218 floor windows await review. Both LiDAR methods met the coverage threshold on 49 training and 10 validation windows, with only one sitting example in training and none in validation.
+
+## 2026-12-18 — Joint dropout and temporal memory
+
+- Added UP-Fall target selection, SAFER and UP-Fall alignment, classifier training, missing-feature ablations and transition timing checks.
+- Across five paired training seeds and 30 simulated outage conditions, validation Macro-F1 averaged 93.9095% for I+, 94.0798% for J2 and 94.0822% for J3. J3 did not consistently outperform J2 across seeds.
+
 ## 2026-12-17 — Validation replay, detector comparisons and second-round preparation
 
 - Replayed the four SAFER joint-dropout classifiers using the offline Open-ScientistTwo evaluator. All 104 run rows and 24 summary rows matched the archived numeric results. Added input ablations, consecutive feature outages and a temporal comparison. On the same 1,070 unmodified validation windows, GCN-TCN reached 93.93% Macro-F1 and GCN-LSTM reached 81.93% with the specified training settings.

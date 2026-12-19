@@ -1,0 +1,9 @@
+{
+  "title": "UP-Fall development target selection and pose quality audit",
+  "primary_metric": "target_pose_coverage",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Fixed diagnostic. Target pose coverage is not identity accuracy. No test data."
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Round 2 paired contiguous pose and box outages",
+  "primary_metric": "outage_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Frozen validation replay. No retraining or test access."
+}

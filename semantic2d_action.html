@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semantic2D · 动作标注</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#122c40;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1380px;margin:auto;padding:20px 24px}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:23px;margin:0;letter-spacing:.5px}small,.muted{color:#516b7c;font-size:13px}
+button,select,.file,input{font:inherit}button,select,.file{cursor:pointer;border:1px solid #cbd7de;padding:8px 13px;background:white;border-radius:7px;color:inherit}
+button:hover,.file:hover{border-color:#117a72;background:#eef9f9}button:disabled{opacity:.43;cursor:default}
+button.active,button.primary{background:#076e66;color:white;border-color:#076e66}button.primary:hover{background:#095851}
+nav{margin:18px 0 12px;justify-content:flex-start}nav b{margin-left:auto}
+section,aside{background:white;border:1px solid #d5dfe5;border-radius:14px;padding:17px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:14px}
+.screen{margin-top:11px;position:relative;overflow:hidden;border-radius:9px;background:#122130}
+canvas{width:100%;display:block}#msg{position:absolute;top:40%;text-align:center;width:100%;color:white;background:#153347c9}
+#bar{width:100%;accent-color:#02796f;margin:14px 0 9px}
+.controls{justify-content:flex-start;gap:6px}.controls button,.controls select{padding:6px 10px}
+.controls label{font-size:14px}input{accent-color:#0f7d74}
+h2{font-size:16px;margin:0 0 9px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.choices button{text-align:left;padding:9px}#ident{grid-template-columns:1fr 1fr 1fr}#ident button{text-align:center}
+hr{border:none;border-top:1px solid #dde6eb;margin:16px 0}
+#save{width:100%;padding:12px;margin:16px 0 9px;font-weight:bold}
+#state{color:#076e66;font-size:14px;margin:9px 0;min-height:22px}
+#risks{color:#92530f;font-size:14px;margin-top:10px}
+#counts{font:14px monospace;margin-top:8px;word-spacing:4px}#events{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}#events button{font-size:12px;padding:2px 6px}
+#counter{font-variant-numeric:tabular-nums;font-size:15px}progress{width:100%;height:7px;accent-color:#10796e}
+footer{margin:15px 0;color:#536b7d;font-size:13px}#warn{color:#a03422}
+@media(max-width:960px){.layout{grid-template-columns:1fr}main{padding:10px}}
+</style></head>
+<body><main>
+<header><div><h1>Semantic2D　动作标注</h1><small>工程楼大厅　 /　32 个采样点　 /　25 Hz　 /　1.28 秒</small></div>
+<div class="line"><b id="done"></b><label class="file">导入 CSV<input hidden type="file" id="import" accept=".csv"></label><button id="export" class="primary">导出已标 CSV</button></div></header>
+<progress id="progress"></progress><div id="warn" role="alert"></div>
+<nav><select id="filter" aria-label="窗口分组"><option value="all">全部窗口</option><option value="priority">优先标注 · 五组均覆盖 ≥ 50% 且低风险、骨架达标</option><option value="ready">低风险且骨架达标</option><option value="review">身份需复核</option><option value="jump">位置或骨架突变</option><option value="gap">轨迹有缺口</option><option value="cross">多人重叠</option><option value="weak">骨架证据不足</option><option value="labelled">已标注</option></select>
+<select id="laser" aria-label="雷达筛选"><option value="">不限雷达覆盖</option></select>
+<label><input type="checkbox" id="pending"> 仅未标注</label><select id="track" aria-label="轨迹编号"></select>
+<b id="counter"></b><select id="go" aria-label="跳转窗口"></select></nav>
+<div class="layout">
+<section>
+<div class="line"><b id="title"></b><span class="muted" id="frame"></span></div>
+<div class="screen"><canvas id="view" width="960" height="540"></canvas><div id="msg">正在载入片段…</div></div>
+<input id="bar" type="range" min="0" max="31" value="0" aria-label="采样点">
+<div class="line controls"><button id="play">播放</button><button id="prevFrame">← 前一帧</button><button id="nextFrame">后一帧 →</button>
+<select id="speed" aria-label="速度"><option value=".25">0.25×</option><option selected value=".5">0.5×</option><option value="1">1×</option></select>
+<label><input type="checkbox" id="zoom">局部放大</label><label><input type="checkbox" id="bones">骨架</label><label><input type="checkbox" id="outline" checked>目标框</label></div>
+<div class="line" style="margin-top:13px"><button id="prev">上一窗口</button><small id="quality"></small><button id="next">下一窗口</button></div>
+</section>
+<aside>
+<h2>1　确认目标身份</h2><div class="choices" id="ident"></div>
+<small>看完整段，确认青框是否始终跟随同一个人。</small>
+<hr><h2>2　选择整段动作</h2><div id="actions" class="choices"></div>
+<small>动作发生切换时选“转换”。看不清或换人后无法判断时选“不确定”。</small>
+<button class="primary" id="save">保存并继续　↵</button>
+<div class="line"><button id="clear">清除此条</button><button id="unseen">下一未标</button></div>
+<div id="state" role="status"></div>
+<hr><h2>观测检查</h2><div id="risks"></div><div id="events"></div><div id="counts"></div>
+<small>点击采样点编号回看风险位置。雷达数字表示各组接受的采样点数，满值 32。</small>
+</aside></div>
+<footer>空格播放或暂停，左右键逐帧，数字 1–6 选择动作，回车保存。仅保存已确认的选择。进度缓存在当前浏览器，建议分批导出 CSV 备份。风险提示只供检查，未触发也需要人工确认。</footer>
+</main>
+<script>
+"use strict"
+const items=__ITEMS__, digest="__DIGEST__", $=id=>document.getElementById(id)
+const ident=["Same","Switch","Uncertain"], acts=["Walking","Standing","Sitting","Transition","Other","Uncertain"]
+const fields="window_id,track_id,start_frame,end_frame,action,identity,step,manifest"
+const key="semantic2d_action_v1_"+digest, groups=["L1","L2","L3","L4","L5"]
+const riskName={overlap:"多人重叠",box_jump:"框突变",pose_jump:"姿态突变",weak_pose:"骨架证据不足",boundary:"窗口边界异常",gap:"轨迹缺口"}
+const ctx=$("view").getContext("2d"), byId=new Map(items.map(c=>[c.id,c]))
+let saved={},list=[],cur=null,clip=null,imgs=[],pos=0,action="",identity="",timer=null,dirty=false,version=0
+function valid(r){const c=byId.get(r[0]);return r.length===8&&c&&r[1]===String(c.track)&&r[2]===String(c.first)&&r[3]===String(c.last)&&acts.includes(r[4])&&ident.includes(r[5])&&/^(?:[1-9]|[12][0-9]|3[0-2])$/.test(r[6])&&r[7]===digest}
+try{let a=JSON.parse(localStorage.getItem(key)||"{}");if(Object.entries(a).every(([k,v])=>k===v[0]&&valid(v)))saved=a;else throw Error()}catch{$("warn").textContent="缓存不可用，请使用 CSV 备份。"}
+function option(el,text,v){el.add(new Option(text,v))}
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{$("warn").textContent="浏览器未能保存，请立即导出。"}}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="播放"}
+function toggle(){if(timer){stop();return}if(!clip)return;timer=setInterval(()=>draw((pos+1)%32),40/Number($("speed").value));$("play").textContent="暂停"}
+function draw(n){
+ if(!clip)return
+ pos=n;$("bar").value=n
+ const [x,y,X,Y]=clip.box[n], img=imgs[clip.idx[n]]
+ let w=$("zoom").checked?Math.min(640,Math.max(170,(Y-y)*2.5,(X-x)*1.6)):640,h=w*9/16
+ let left=Math.max(0,Math.min(640-w,(X+x-w)/2)),top=Math.max(0,Math.min(360-h,(Y+y-h)/2))
+ ctx.setTransform(960/w,0,0,960/w,-left*960/w,-top*960/w)
+ ctx.drawImage(img,0,0,640,360)
+ if($("outline").checked){
+  ctx.strokeStyle="#092d35";ctx.lineWidth=4*w/640;ctx.strokeRect(x,y,X-x,Y-y)
+  ctx.strokeStyle="#53ffeb";ctx.lineWidth=2*w/640;ctx.strokeRect(x,y,X-x,Y-y)
+ }
+ if($("bones").checked){
+  const p=clip.pose[n];ctx.strokeStyle="#f8ed70";ctx.lineWidth=1.4*w/640;ctx.fillStyle="#ff7947"
+  for(const [a,b] of [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]]){
+   if(p[a]&&p[b]){ctx.beginPath();ctx.moveTo(...p[a]);ctx.lineTo(...p[b]);ctx.stroke()}
+  }
+  for(const q of p)if(q){ctx.beginPath();ctx.arc(...q,2*w/640,0,2*Math.PI);ctx.fill()}
+ }
+ $("frame").textContent="采样 "+(n+1)+" / 32　原帧 "+clip.frames[n]+(n>0&&clip.idx[n]===clip.idx[n-1]?"（复用）":"")
+}
+function selection(){
+ for(const [name,v] of [["ident",identity],["actions",action]])for(const b of $(name).children)b.classList.toggle("active",b.value===v)
+ $("save").disabled=!(clip&&identity&&action)
+ $("clear").disabled=!cur||!saved[cur.id]
+}
+function buttons(name,values,text){
+ values.forEach((v,i)=>{const b=document.createElement("button");b.textContent=text[i];b.value=v;b.onclick=()=>{
+ if(!clip)return
+ if(name==="ident")identity=v;else action=v
+ dirty=true;$("state").textContent="已选择，待保存";selection()};$(name).append(b)})
+}
+buttons("ident",ident,["同一人","换人","不确定"])
+buttons("actions",acts,["1  行走","2  站立","3  坐姿","4  转换","5  其他","6  不确定"])
+function receive(data){
+ if(!cur||data.id!==cur.id)return
+ const v=version, loaded=data.images.map(j=>{const im=new Image();im.src="data:image/jpeg;base64,"+j;return im})
+ Promise.all(loaded.map(im=>im.decode())).then(()=>{
+ if(v!==version)return
+ imgs=loaded;clip=data;$("msg").hidden=true;selection();draw(0);toggle()
+ }).catch(()=>{if(v===version)$("msg").textContent="图片解码失败，请检查片段。"})
+}
+function show(c){
+ stop();version++;clip=null;cur=c;imgs=[];dirty=false;pos=0;$("bar").value=0
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,960,540)
+ $("msg").hidden=false;$("events").replaceChildren()
+ const r=c&&saved[c.id]
+ identity=r?r[5]:"";action=r?r[4]:"";selection()
+ $("state").textContent=r?"已保存 · "+r[4]+" / "+r[5]:""
+ $("counter").textContent=(c?list.indexOf(c)+1:0)+" / "+list.length
+ $("prev").disabled=!c||list.indexOf(c)<=0;$("next").disabled=!c||list.indexOf(c)===list.length-1
+ for(const id of ["title","frame","quality","risks","counts"])$(id).textContent=""
+ if(!c){$("msg").textContent="当前筛选没有窗口，请更改筛选条件。";return}
+ $("msg").textContent="正在载入片段…";$("go").value=c.i
+ $("title").textContent="轨迹 "+c.track+"　·　帧 "+c.first+" – "+c.last
+ $("quality").textContent=c.n+" 张原图　骨架可用 "+c.good+" / 32"
+ $("risks").textContent=c.risks.map(k=>riskName[k]).join(" · ")||"未触发自动风险提示"
+ $("counts").textContent=groups.map((g,i)=>g+" "+c.counts[i]).join("   ")
+ for(const step of c.steps){const b=document.createElement("button");b.textContent="#"+(step+1);b.onclick=()=>{stop();draw(step)};$("events").append(b)}
+ const script=document.createElement("script");script.src="clips/"+c.i+".js"
+ const v=version;script.onerror=()=>{if(v===version)$("msg").textContent="片段读取失败，请将 clips 目录保留在网页旁。";script.remove()}
+ script.onload=()=>script.remove();document.body.append(script)
+}
+function refresh(target){
+ const count=Object.keys(saved).length;$("progress").max=items.length;$("progress").value=count
+ $("done").textContent=count+" / "+items.length+" 已标";$("export").disabled=count===0
+ const mode=$("filter").value, track=$("track").value, group=$("laser").value
+ list=items.filter(c=>{
+ if(track!==""&&String(c.track)!==track||$("pending").checked&&saved[c.id]||group!==""&&c.counts[Number(group)]<16)return false
+ const r=c.risks
+ return {all:true,priority:!r.length&&c.qc&&c.counts.every(n=>n>=16),ready:!r.length&&c.qc,review:r.length>0,jump:r.includes("box_jump")||r.includes("pose_jump"),gap:r.includes("gap"),cross:r.includes("overlap"),weak:r.includes("weak_pose"),labelled:!!saved[c.id]}[mode]})
+ $("go").replaceChildren()
+ for(const c of list)option($("go"),(saved[c.id]?"✓ ":"")+"#"+(c.i+1)+"　ID "+c.track,c.i)
+ show(list.find(c=>c.i>=target)||list[0])
+}
+function leave(){return !dirty||confirm("尚未保存这条选择，确认放弃？")}
+for(const id of ["track","pending","laser","filter"])$(id).onchange=()=>{if(leave())refresh(0);else if(id==="pending")$("pending").checked=!$("pending").checked;else $(id).value=$(id).dataset.last||($(id).id==="filter"?"all":"");$(id).dataset.last=$(id).value}
+$("go").onchange=()=>{if(leave())show(items[Number($("go").value)]);else $("go").value=cur.i}
+$("next").onclick=()=>{if(leave())show(list[list.indexOf(cur)+1])}
+$("prev").onclick=()=>{if(leave())show(list[list.indexOf(cur)-1])}
+$("unseen").onclick=()=>{const c=list.find(a=>!saved[a.id]&&a.i>(cur?.i??-1))||list.find(a=>!saved[a.id]);if(c&&leave())show(c);else if(!c)$("state").textContent="当前筛选均已标注"}
+$("save").onclick=()=>{
+ if(!cur||!clip||!action||!identity)return
+ saved[cur.id]=[cur.id,String(cur.track),String(cur.first),String(cur.last),action,identity,String(pos+1),digest]
+ const target=list[list.indexOf(cur)+1]||list.find(a=>!saved[a.id])||cur
+ persist();refresh(target.i)
+}
+$("clear").onclick=()=>{if(cur&&confirm("清除该窗口已保存的标注？")){delete saved[cur.id];persist();refresh(cur.i)}}
+$("play").onclick=toggle
+$("prevFrame").onclick=()=>{stop();draw((pos+31)%32)}
+$("nextFrame").onclick=()=>{stop();draw((pos+1)%32)}
+$("speed").onchange=()=>{if(timer){stop();toggle()}}
+$("bar").oninput=()=>{stop();draw(Number($("bar").value))}
+for(const k of ["zoom","bones","outline"])$(k).onchange=()=>draw(pos)
+$("export").onclick=()=>{
+ const text=[fields,...items.filter(c=>saved[c.id]).map(c=>saved[c.id].join(","))].join("\r\n")
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text+"\r\n"],{type:"text/csv;charset=utf-8"}))
+ a.download="semantic2d_actions.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$("import").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{
+ const lines=(await file.text()).trim().split(/\r?\n/),incoming={}
+ if(lines.shift()!==fields||!lines.length)throw Error()
+ for(const line of lines){const r=line.split(",");if(!valid(r)||incoming[r[0]])throw Error();incoming[r[0]]=r}
+ const conflicts=Object.keys(incoming).filter(k=>saved[k]&&saved[k].join()!==incoming[k].join()).length
+ if(!leave()||conflicts&&!confirm("有 "+conflicts+" 条冲突，用导入值覆盖这些条目？"))return
+ Object.assign(saved,incoming);persist();refresh(cur?.i||0);$("state").textContent="已导入 "+Object.keys(incoming).length+" 条"
+ }catch{alert("导入失败。请使用同一版窗口导出的 CSV，并检查编号、重复行与标签。")}finally{e.target.value=""}
+}
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}})
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="SELECT")return
+ const k=e.key
+ if([" ","ArrowLeft","ArrowRight","Enter"].includes(k)){e.preventDefault();$({" ":"play",ArrowLeft:"prevFrame",ArrowRight:"nextFrame",Enter:"save"}[k]).click()}
+ if(/^[1-6]$/.test(k))$("actions").children[Number(k)-1].click()
+})
+option($("track"),"全部轨迹","")
+for(const tid of new Set(items.map(c=>c.track)))option($("track"),"ID "+tid,tid)
+groups.forEach((k,i)=>option($("laser"),k+" 覆盖 ≥ 50%",i))
+refresh(0)
+</script></body></html>

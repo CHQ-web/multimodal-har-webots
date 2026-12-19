@@ -4,6 +4,12 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
+## Real-data development (2026-12-18 and 2026-12-19)
+
+- [SAFER and UP-Fall windows](FUSION_V2.md) combine 40,003 training and 5,157 validation windows for [skeleton and motion training](FUSION_TRAINING.md). The [five-seed comparison](FUSION_J_SEEDS.md) found similar average scores for J2 and J3 during simulated outages. The [transition analysis](FUSION_TRANSITIONS.md) checks whether keeping past poses delays a change of action.
+- [Engineering floor recordings](SEMANTIC2D_FLOORS.md) extend the [pose recovery comparison](SEMANTIC2D_FLOOR_CROP.md) and [LiDAR association studies](SEMANTIC2D_FLOOR_LIDAR.md) to two more scenes. The [L11 evaluation](SEMANTIC2D_FLOOR_L11.md) explains the remaining furniture errors. Floor-contact checks require local annotation CSVs.
+- [Paired L8 and L11-D windows](SEMANTIC2D_JOINT.md) cover 892 candidate windows across three scenes. Only 10 validation windows meet both LiDAR coverage thresholds and none of those show sitting. Three-class fusion performance remains open. The offline annotation template requires locally generated clips.
+
 ## Second-round data preparation (2026-12-17)
 
 [DarkAct and UP-Fall preparation](ROUND2_DATA.md) explains how to check the local training manifests and follow extraction progress. DarkAct passed video checks for 1,358 RGB training clips. The 30,055 candidate windows still need action-boundary and skeleton quality checks. Generated reports and plots linked under `results/` are local artifacts and are excluded from Git.
@@ -23,6 +29,10 @@ The [input comparison](SAFER_MODALITIES.md) covers retrained single-input classi
 - [SAFER training and joint dropout](SAFER_TRAINING.md) covers quality checks, two classifiers and paired validation at six missingness levels. The augmented GCN-TCN achieved 93.93% validation Macro-F1 at natural missingness and 92.91% after removing half of the visible joints. Box motion remained available.
 - [Pilot preparation](JRDB_ALTERNATIVES.md) describes three MOT sequences and one Semantic2D recording. See [MOT pose recovery](MOT_CROP_ABLATION.md) and [Semantic2D pose recovery](SEMANTIC2D_CROP_ABLATION.md) for same-frame comparisons and local video export.
 - [Semantic2D projection checks](SEMANTIC2D_CALIBRATION.md) and [floor contacts](SEMANTIC2D_CONTROLS.md) cover exploratory geometry. The contact check requires separate local annotations. The [RGB tracking baseline](SEMANTIC2D_VISUAL.md) does not use LiDAR for inference.
+- [Semantic2D scan association](SEMANTIC2D_ASSOCIATION.md) compares timestamp pairing, vertical projection correction and one-to-one cluster assignments. Coverage measures accepted proposals. Person-to-scan ground truth is unavailable.
+- [Semantic2D L1–L5 ablations](SEMANTIC2D_LIDAR_L1_L5.md) compare distance history, pose filtering and adaptive gates. The local blind review page exports human annotations separately from assistant visual references.
+- [Semantic2D 32-step windows and action review](SEMANTIC2D_WINDOWS.md) covers sampling, continuity flags, per-gate LiDAR masks and the offline action annotation page.
+- [Semantic2D sitting ablation](SEMANTIC2D_SITTING.md) compares context crops and lower-leg scan proposals with the original L5 decisions on the corrected action labels.
 
 These studies use separate datasets and local group names. The [protocol](RESEARCH_PROTOCOL.md) distinguishes them from the frozen Webots comparison.
 

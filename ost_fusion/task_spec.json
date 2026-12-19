@@ -1,0 +1,9 @@
+{
+  "title": "SAFER and UP-Fall development timing, labels, split leakage and balance",
+  "primary_metric": "leakage_checks_failed",
+  "higher_is_better": false,
+  "eval_timeout": 900,
+  "metric_atol": 0,
+  "metric_rtol": 0,
+  "coding_guidance": "Rebuild every labeled development example from pinned inputs. No classifier fitting or test data."
+}

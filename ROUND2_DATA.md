@@ -1,5 +1,9 @@
 # 第二轮真人动作数据
 
+[SAFER 与 UP-Fall 第二轮带标签窗口](FUSION_V2.md) 包含 25 Hz 对齐方法、训练与验证集分布、泄漏复核、双模型输入测试及复现命令。
+
+[UP-Fall 目标人物筛选和骨架质量复核](UPFALL_IDENTITY.md) 包含 Open-ScientistTwo 复算、抽查结果和原始帧序窗口索引的使用限制。
+
 原始数据位于 `D:\HAR_Research\datasets`。两个仓库的训练、验证和测试按各自发布的划分保留。第一轮 SAFER 窗口与检查点不变。
 
 ## DarkAct
@@ -43,3 +47,25 @@ Ctrl+C 只退出日志查看。关机或任务中断后，可在原项目中运�
 ```powershell
 .\.venv\Scripts\python.exe -B -u .\fetch_upfall_v2.py
 ```
+
+### UP-Fall 骨架提取（2026-12-18）
+
+在 experiments 目录使用项目虚拟环境。下载完成并运行过 `index_upfall_v2.py` 后，先用 `upfall_pose.py` 抽查训练数据。正式提取使用 `extract_upfall.py`。两个入口共用一个写锁。
+
+```powershell
+.\.venv\Scripts\python.exe -B -u .\upfall_pose.py
+.\.venv\Scripts\python.exe -B -u .\extract_upfall.py
+```
+
+运行中只需查看进度。若任务中断，重新运行正式命令即可。脚本验证已完成序列的结果哈希，未完成的序列从第一帧重算。
+
+```powershell
+.\.venv\Scripts\python.exe -B .\extract_upfall.py --status
+Get-Content D:\HAR_Research\processed\upfall_visual_v1\worker.log -Tail 5 -Wait
+```
+
+处理范围为三类动作的训练集 201 条和验证集 50 条，共 267,344 帧。逐张校验 JPG 的 SHA-256 后解码。每条序列重置 ByteTrack，帧号从 0 开始，对应 JPG 编号从 1 开始。该镜像没有逐帧时间戳，保留每个原始帧。按标称 60 秒时长估算每条序列的平均帧率，用于跟踪缓冲和显示时间。禁止把估算时间当作测量值或直接假设 25 FPS。
+
+输出位于 `processed/upfall_visual_v1`。试跑目录 pilot 与 train、val 分离。每条序列包含原始 RTMO 输出 raw_poses.jsonl、检测框 detections.csv、轨迹 trajectories.csv、带局部轨迹 ID 的 poses.jsonl 和 summary.json。coverage.csv 每完成一条序列更新一次。原始与已关联的骨架分开保存，便于区分姿态缺失和关联失败。
+
+试跑覆盖首名训练受试者三个动作的第一次试验、每个机位中间 96 帧。576 帧中有 567 帧的至少一条轨迹匹配到 6 个及以上有效关节。第二机位存在旁人，后续构建窗口前应确认目标人物。不得将片段标签自动分配给所有轨迹。试跑覆盖率不能解释为目标人物识别准确率。

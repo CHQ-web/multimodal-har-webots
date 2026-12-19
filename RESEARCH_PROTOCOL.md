@@ -74,3 +74,11 @@ These comparisons retain the original Webots protocol and frozen test results.
 - **SAFER.** Use the same subject-separated validation windows for all replays. Distinguish retrained single-input models from disabling a branch after training. Report simulated feature outages separately from observed occlusion. Match the graph encoder design, data order, augmentation and checkpoint selection rule for the temporal comparison.
 - **MOT.** Compare detections on MOT17-02, MOT17-11 and MOT20-01. Use one-to-one frame matching at IoU 0.50 and report confidence 0.50 as the primary detection point. Keep the ByteTrack input floor at 0.10 for the main comparison. Treat other floors as exploratory. Frame-level track box scores cannot establish identity continuity.
 - **Second-round inputs.** Preserve the published train and test lists. Restrict DarkAct extraction to the three selected RGB training categories. Check stable activity boundaries and usable joint coverage before counting training windows. Keep the UP-Fall source frame clock separate until timing is verified. Never combine independent camera views across split boundaries.
+
+### Real-data development checks (2026-12-18 and 2026-12-19)
+
+These checks are separate from the frozen Webots experiments.
+
+- **Action recognition.** Keep the original UP-Fall frame order and record the estimated clock derived from nominal trial duration. Resample causally for the [combined development set](FUSION_V2.md). Compare I+, J2 and J3 on paired outage masks and average the 30 conditions within each seed before reporting variation across seeds. Measure transition timing on annotated SAFER events.
+- **LiDAR association.** Match L8 and L11-D on the same pose observations. Keep semantic beam labels out of the input features. Report the fraction of accepted observations separately from the fraction of scored returns labelled as people.
+- **Joint windows.** Keep overlapping track histories together. Separate pending floor reviews and excluded lobby windows from the development split. Report results with visual fallback separately from the subset where both methods have at least 16 valid samples out of 32 each. Report class counts before interpreting differences. Both development splits come from the same lobby recording.

@@ -1,0 +1,9 @@
+{
+  "title": "SAFER + UP-Fall joint dropout, four frozen classifiers",
+  "primary_metric": "mean_level_macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 900,
+  "metric_atol": 1e-12,
+  "metric_rtol": 0,
+  "coding_guidance": "Evaluate only frozen checkpoints on development validation data."
+}

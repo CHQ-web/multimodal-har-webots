@@ -1,0 +1,8 @@
+{
+  "title": "SAFER and UP-Fall frozen checkpoint replay",
+  "primary_metric": "macro_f1",
+  "higher_is_better": true,
+  "eval_timeout": 600,
+  "metric_atol": 1e-10,
+  "metric_rtol": 0
+}
