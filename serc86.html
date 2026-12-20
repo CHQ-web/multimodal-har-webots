@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SERC Lobby · 坐姿雷达复核</title>
+<style>
+body{background:#101c24;color:#ecf3f6;font:16px/1.6 'Microsoft YaHei',sans-serif;max-width:1024px;margin:2em auto;padding:0 1em}
+h1{font-size:1.5em;margin:0}p{color:#afc4d0;margin:6px 0}nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{font:inherit;padding:4px 10px;border:1px solid #598198;border-radius:6px;background:#203d4a;color:white;cursor:pointer}
+figure{margin:0;position:relative}svg,img{width:100%;display:block}svg{position:absolute;inset:0}#r{width:100%}input{accent-color:#59dad4}
+b{color:#6df5ee}#detail{font-size:14px}strong{color:#ffd18d}
+</style>
+<h1>SERC Lobby · 86 条坐姿候选</h1>
+<p>84 帧　18 个短轨迹段　0 个严格合格的多模态窗口</p>
+<nav><select id="subset"><option value="all">全部候选</option><option value="unknown_pair">相邻点缺标</option><option value="nonperson_pair">相邻点为非人体</option><option value="no_pair">无合格相邻点</option><option value="near">邻近扫描有人体点</option><option value="clip">轨迹 65 两个窗口</option></select>
+<button id="prev">上一条</button><button id="next">下一条</button><span id="count"></span></nav>
+<nav><button id="one">查看 1121 帧</button><button id="two">查看 1960 帧</button>
+<label><input id="other" type="checkbox">邻近已标注扫描</label><label><input id="skeleton" checked type="checkbox">骨架</label><label><input id="cloud" checked type="checkbox">雷达</label></nav>
+<figure><img id="rgb" alt="SERC 原始画面"><svg id="marks" viewBox="0 0 640 360"></svg></figure>
+<input id="r" type="range" min="0" value="0">
+<div id="heading"></div><p id="detail"></p>
+<div><b>青色骨架</b>　<span style="color:#99ff6b">绿色人体点</span>　<span style="color:#ffb450">橙色非人体点</span>　白色缺标点</div>
+<p>仅显示目标周围的点。带黑色外圈的大点通过小腿和踝部几何检查。悬停可查看束号、距离和类别。</p>
+<strong id="note"></strong>
+<p>原始扫描与邻近扫描分开显示。邻近扫描仅供离线复核，不能将其标签直接赋给原始点。骨架置信度不能证明腿部无遮挡。</p>
+<script>
+const data=__CASES__, el=id=>document.getElementById(id), slider=el('r')
+const names=['背景','椅子','门','电梯','人体','柱子','沙发','桌子','垃圾桶','墙']
+const msg={unknown_pair:'有相邻点，当前扫描缺标',nonperson_pair:'相邻点属于非人体类',no_pair:'没有通过检查的相邻双束'}
+let view=data
+function show(){
+ const i=+slider.value,p=view[i],alt=el('other').checked,points=(alt?p.offline:p.primary)||[]
+ el('rgb').src='data:image/jpeg;base64,'+p.jpg
+ el('count').textContent=(i+1)+' / '+view.length
+ el('heading').textContent='帧 '+p.frame+'　轨迹段 '+p.track+'　可见关节 '+p.visible+'/17　下肢最低置信度 '+p.min_leg
+ el('detail').textContent=alt?(p.offline_scan?'邻近扫描 '+p.offline_scan+'　中点相对 RGB '+p.offline_dt_ms+' ms　'+(p.offline_person?'有人体双束':'未匹配人体双束'):'±25 ms 内无对应标注'):'主扫描 '+p.scan+'　'+msg[p.outcome]
+ el('note').textContent=({1121:'桌椅遮挡。邻近扫描中的人体双束未在主扫描中保持相同角度和距离。',1960:'人物在右侧截断。第 366、367 束在 10 cm 容差下与邻近人体点一致，5 cm 时不满足。'})[p.frame]||(p.track===65?'留作遮挡与家具干扰分析。此轨迹不计入多模态正样本。':'')
+ let s=''
+ if(el('skeleton').checked){
+ for(const [a,b] of [[5,6],[5,7],[6,8],[7,9],[8,10],[5,11],[6,12],[11,12],[11,13],[12,14],[13,15],[14,16]]){
+ const [x,y,c]=p.pose[a],[u,v,d]=p.pose[b]
+ if(c>=.3&&d>=.3)s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="#32edff" stroke-width="1.3"/>'
+ }
+ for(const [x,y,c] of p.pose)if(c>=.3)s+='<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#6df5ee"/>'
+ }
+ if(el('cloud').checked)for(const [b,r,x,y,c,ok] of points){
+ s+='<circle cx="'+x+'" cy="'+y+'" r="'+(ok?2.3:1.1)+'" fill="'+(c===4?'#99ff6b':c<0?'white':'#ffb450')+'" stroke="black" stroke-width="'+(ok?.6:.15)+'"><title>束 '+b+' · '+r+' m · '+(names[c]||'缺标')+'</title></circle>'
+ }
+ el('marks').innerHTML=s
+}
+function choose(){
+ const k=el('subset').value
+ view=data.filter(p=>k==='all'||k===p.outcome||(k==='near'&&p.offline_person)||(k==='clip'&&p.track===65&&p.frame>=2181&&p.frame<=2218))
+ slider.max=view.length-1;slider.value=0;el('other').checked=k==='near';show()
+}
+el('prev').onclick=()=>{slider.value=Math.max(0,+slider.value-1);show()}
+el('next').onclick=()=>{slider.value=Math.min(view.length-1,+slider.value+1);show()}
+el('subset').onchange=choose
+for(const id of ['other','skeleton','cloud'])el(id).onchange=show
+slider.oninput=show
+for(const [id,n] of [['one',1121],['two',1960]])el(id).onclick=()=>{el('subset').value='near';choose();slider.value=view.findIndex(p=>p.frame===n);show()}
+choose()
+</script></html>

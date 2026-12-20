@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Semantic2D 坐姿复核</title>
+<style>
+body{background:#0d1924;color:#e2ebf2;max-width:1050px;margin:28px auto;padding:0 16px;font:16px/1.6 'Microsoft YaHei',sans-serif}
+h1{font-size:23px;margin:0}button,select,input{font:inherit;accent-color:#65dae1}button,select{background:#1f3747;color:white;border:1px solid #527485;border-radius:6px;padding:4px 12px;cursor:pointer}
+nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}section{position:relative}img,svg{width:100%;display:block}svg{position:absolute;inset:0}#range{width:100%}p{color:#acc6d7;margin:8px 0}strong{color:#78eff9}small{color:#a1b8cd}
+</style>
+<h1>Semantic2D · 第一批坐姿复核</h1>
+<p>每条记录对应一次人物观测。收录全部坐姿候选及每段宽松候选的代表帧。帧号从 0 开始，片段编号仅在本场景内有效。</p>
+<nav><select id="filter"><option value="all">所有复核帧</option><option value="review">严格候选</option><option value="both">坐姿且骨架清晰</option><option value="sit">坐姿候选</option><option value="context">宽松筛查对照</option></select>
+<select id="site"><option value="">所有场景</option><option>MZ</option><option>GL</option><option>SE</option><option>F6</option><option>F9</option></select>
+<button id="back">← 上一张</button><button id="next">下一张 →</button><span id="counter"></span></nav>
+<section><img id="rgb" alt="原始画面"><svg id="marks" viewBox="0 0 640 360"></svg></section>
+<input id="range" type="range" min="0" value="0">
+<nav><label><input id="skel" type="checkbox" checked> <strong>RTMO 骨架</strong></label><label><input id="lidar" type="checkbox" checked> <span style="color:#ffba56">Person 回波</span> · <span style="color:#85ff66">小腿匹配点</span></label></nav>
+<div id="status"></div><p id="details"></p>
+<small>雷达标注仅表示类别，不能证明人物身份。MZ 缺少 CameraInfo，使用同一安装结构的参考投影。图中未显示的点不能据此判定为物理缺失。</small>
+<script>
+const cards=__LOCAL_CARDS__,get=id=>document.getElementById(id),range=get('range')
+get('filter').add(new Option('离线邻近扫描候选','offline'),1)
+let view=[]
+const reason={pose_not_sitting:'宽松对照，未通过双腿坐姿检查',visibility_or_overlap:'关键点、边界或重叠未达标',unsynced:'未同步',label_unknown:'该扫描没有唯一对应标注',no_person_in_box:'骨架框内没有 Person 点',geometry_or_shared:'小腿或踝部投影不符，或归属有歧义',no_adjacent_pair:'未形成连续双束回波',review:'通过自动筛查，仍需确认遮挡与身份'}
+function refresh(){
+ const f=get('filter').value,s=get('site').value
+ view=cards.filter(({p,offline})=>(!s||s===p.code)&&({all:true,offline:!!offline,review:+p.strict,both:+p.sitting&&+p.clear,sit:+p.sitting,context:!+p.sitting})[f])
+ range.max=Math.max(0,view.length-1)
+ range.value=0
+ draw()
+}
+function draw(){
+ const i=+range.value,card=view[i]
+ get('counter').textContent=card?(i+1)+' / '+view.length:'无候选'
+ get('marks').innerHTML=''
+ get('rgb').hidden=!card
+ get('rgb').style.display=card?'block':'none'
+ get('status').textContent=get('details').textContent=''
+ if(!card)return
+ const {p,jpeg,pose,offline}=card
+ const alt=get('filter').value==='offline'
+ const points=alt?card.alt:card.points
+ get('rgb').src='data:image/jpeg;base64,'+jpeg
+ get('status').textContent=p.code+' · 帧 '+p.frame+' · 片段 '+p.track+'　'+reason[p.reason]
+ get('details').textContent='可见关节 '+p.visible+'/17　下肢最低置信度 '+p.min_leg+'　扫描 '+p.scan+'　框内人体点 '+p.in_box+'　匹配点 '+p.hits+(p.nearest_shank_px?'　小腿最近距离 / 阈值 '+p.nearest_shank_px+' / '+p.gate_px+' px':'')
+ if(alt){
+ get('status').textContent=p.code+' · 帧 '+p.frame+'　离线邻近扫描，未纳入训练'
+ get('details').textContent='扫描 '+offline.scan+'　扫描中点相对 RGB '+offline.dt_ms+' ms　匹配点 '+offline.hits+'　'+({SE1121:'桌椅遮挡',SE1960:'画面右侧截断',F67899:'桌面与桌腿遮挡'}[p.code+p.frame]||'需复核')
+ }
+ let svg=''
+ function dot(x,y,color,r){svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="#123" stroke-width=".3"/>'}
+ if(get('skel').checked){
+ for(let [a,b] of [[5,6],[5,7],[6,8],[7,9],[8,10],[5,11],[6,12],[11,12],[11,13],[12,14],[13,15],[14,16]]){
+ let [x,y,c]=pose[a],[u,v,d]=pose[b]
+ if(c>=.3&&d>=.3)svg+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="#41f1ff" stroke-width="1.3"/>'
+ }
+ for(let [x,y,c] of pose)if(c>=.3)dot(x,y,'#8ff7ff',1.6)
+ }
+ if(get('lidar').checked)for(let [x,y,ok] of points)dot(x,y,ok?'#82ff37':'#ffad33',ok?2.3:1.6)
+ get('marks').innerHTML=svg
+}
+function step(k){range.value=+range.value+k;draw()}
+get('back').onclick=()=>step(-1)
+get('next').onclick=()=>step(1)
+range.oninput=draw
+for(let id of ['skel','lidar'])get(id).onchange=draw
+for(let id of ['site','filter'])get(id).onchange=refresh
+refresh()
+</script></html>

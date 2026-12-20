@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>香港大学大厅 · Sitting 样本复核</title>
+<style>body{background:#101e2b;color:#ecf8fb;max-width:960px;margin:auto;padding:1em;font:16px/1.65 "Microsoft YaHei",sans-serif}section{position:relative}img,svg{width:100%;display:block}svg{position:absolute;inset:0}p{color:#bdd1e2;margin:8px 0}strong{color:#7ef3d0}h1{font-size:24px;margin-bottom:0}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}button,select{background:#214058;color:white;border:1px solid #5990ac;border-radius:5px;padding:5px 10px;font:inherit}input{accent-color:#62e7be}#r{width:100%}</style>
+<h1>香港大学百周年校园大厅 · Sitting</h1>
+<p>右侧人物 · 同一受试者分组 · 每窗 32 步，25 Hz。左侧人物不计入样本。</p>
+<nav><select id="list"></select><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button><label><input type="checkbox" id="show" checked>骨架</label></nav>
+<section><img id="rgb" alt="大厅坐姿"><svg id="svg" viewBox="0 0 640 480"></svg></section>
+<input id="r" type="range" min="0" max="31" value="0"><strong id="position"></strong><p id="info"></p>
+<p>雷达只记录同期场景。出现 Person 标签不能证明回波来自右侧人物。所有窗口应留在同一数据划分。</p>
+<script>
+const cards=__DATA__,q=id=>document.getElementById(id),r=q('r'),list=q('list')
+cards.forEach((c,i)=>list.add(new Option(c.info.window_id,i)))
+let timer
+function draw(){
+const i=+r.value,c=cards[+list.value],p=c.pose[i],s=c.info
+q('rgb').src='data:image/jpeg;base64,'+c.images[i]
+q('position').textContent='第 '+(i+1)+' / 32 步　原始序号 '+c.seq[i]+'　轨迹段 '+s.track_id+'　关节 '+p.filter(k=>k[2]>=.3).length+'/17'
+q('info').textContent='窗口内下肢最低置信度 '+s.leg_min+'　WLR-716 独立扫描 '+s.wj716_scans+' 次　RPLIDAR 独立扫描 '+s.rplidar_scans+' 次'
+let svg=''
+if(q('show').checked){
+for(let [a,b] of [[5,6],[5,7],[6,8],[7,9],[8,10],[5,11],[6,12],[11,12],[11,13],[12,14],[13,15],[14,16]]){
+const [x,y,v]=p[a],[u,w,z]=p[b]
+if(v>=.3&&z>=.3)svg+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+w+'" stroke="#28e8bd" stroke-width="2"/>'
+}
+for(let [x,y,v] of p)if(v>=.3)svg+='<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="#ffd264"/>'
+}
+q('svg').innerHTML=svg
+}
+function step(n){r.value=(+r.value+32+n)%32;draw()}
+q('play').onclick=()=>{if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>step(1),40);q('play').textContent=timer?'暂停':'播放'}
+q('prev').onclick=()=>step(-1);q('next').onclick=()=>step(1)
+list.onchange=()=>{r.value=0;draw()};r.oninput=draw;q('show').onchange=draw;draw()
+</script></html>

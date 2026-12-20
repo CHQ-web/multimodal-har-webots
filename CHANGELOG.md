@@ -2,6 +2,12 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-20 — Seated activity and LiDAR reliability
+
+- Reviewed 218 floor annotations and retained 121 windows in a separate development set. Added raw scan diagnostics and L12–L13 comparisons for candidate clusters and individual beams.
+- Added offline review templates, repeated SERC replays and L14 timing checks. On the same 86 observations, L14-D accepted 17 labelled nonhuman matches versus 23 for L14-A. Neither had a confirmed human match. The reference label for frame 1960 was unavailable.
+- Added Semantic2D scene screening, Hong Kong scan indexing and RGB screening tools. Seven visual windows from one group passed the second Hong Kong review. The new XRF55 screen covers 266 training clips across 19 participant IDs before final selection.
+
 ## 2026-12-19 — Semantic2D association and paired windows
 
 - Added scan synchronization, visual recovery, L1–L11 association studies and offline review tools. The floor analyses use per-beam semantics for scoring after association. The person label cannot identify an individual.

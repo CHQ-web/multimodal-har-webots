@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L14 · SERC 1960</title>
+<style>
+body{font:16px/1.6 'Microsoft YaHei',sans-serif;color:#203348;background:#f3f6fa;max-width:1080px;margin:30px auto;padding:0 16px}
+h1{font-size:25px}h2{font-size:19px;margin-top:28px}header{font-weight:bold;color:#146b71;letter-spacing:1px}
+article{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:center}img{width:100%}section{overflow:auto}
+table{border-collapse:collapse;width:100%;background:white;white-space:nowrap}td,th{text-align:center;padding:6px 9px;border-bottom:1px solid #dfe8ee}
+th{background:#1a4058;color:white;font-weight:500}td.hit{background:#c4efe7;color:#11635a;font-weight:bold}
+select{padding:7px;color:#184250;border:1px solid #8ab7bd;font-size:16px;max-width:100%}
+strong{color:#a64618}small{color:#4c6275}p{margin:10px 0}
+@media(max-width:700px){article{display:block}body{font-size:14px}}
+</style>
+<header>SEMANTIC2D　 /　 SERC LOBBY　 /　 L14</header>
+<h1>第 1960 帧 · 轨迹段 55 的回波核查</h1>
+<article><img src="data:image/jpeg;base64,__JPG__" alt="第1960帧原图，右边缘坐姿人物"><div>
+<p><strong>四组均保留候选回波，主扫描缺少语义真值。</strong></p>
+<p>目标在画面右侧被截断。扫描 5601 在 RGB 前 20.70 ms 完成。扫描 5602 在 RGB 后 4.09 ms 才结束，只用于核查。</p>
+<p>原始 A 组已保留 366、367 束。时序补偿改变关联位置，不能据此认定恢复了新的人体样本。</p></div></article>
+<h2>选择附加水平修正</h2>
+<select id="mode"><option value="0">拟合结果　+8 px</option><option value="1">消融对照　0 px</option></select>
+<p>独立检查段的边缘距离中位数从 1.40 px 增至 2.80 px。固定右移的效果未通过验证。</p>
+<h2>全部 86 条候选</h2><section id="summary"></section>
+<p><small>一条观测只计一次。存在通过几何条件且两束均标为人体的点对才计入人体列。缺标不计为成功或失败。</small></p>
+<h2>1960 帧的相邻双束</h2><section id="evidence"></section>
+<p><small>色块表示该组接受此点对。将相邻扫描按里程计对齐后，选择两束中较大距离差最小的点对，再读取邻近标签。相邻行可能共享光束，不能相加作为独立样本。</small></p>
+<h2>轨迹段 65 的两个 32 步窗口</h2><section id="windows"></section>
+<p>按 25 Hz 重采样，每窗各有 19 帧原图。两个窗口均未获得主扫描标注支持的人体双束。</p>
+<script>
+const runs=__RUNS__, groups=['L14-A','L14-B','L14-C','L14-D']
+function table(id,headers,rows){
+document.getElementById(id).innerHTML='<table><thead><tr>'+headers.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>x==='✓'?'<td class="hit">✓</td>':'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function pair(k){return k+'–'+(+k+1)}
+function render(){
+let d=runs[+document.getElementById('mode').value]
+table('summary',['组别','接受','人体','非人体','缺标','拒绝'],d.groups.map(r=>[r.group,r.accepted,r.person,r.nonperson,r.unknown,r.rejected]))
+table('evidence',['主扫描束号','距离 m',...groups,'邻近束号','最大差 mm','邻近标签'],d.neighbor.map(r=>[pair(r.current_start),r.range_m.join(' / '),...groups.map(k=>+r[k]?'✓':'·'),pair(r.neighbor_start),r.max_delta_mm,r.neighbor_first==='4'&&r.neighbor_second==='4'?'人体双束':'未确认']))
+table('windows',['组别','原帧号','接受步数','独立扫描','人体步数'],d.windows.map(r=>[r.group,r.first+'–'+r.last,r.accepted,r.unique_accepted,r.person]))
+}
+document.getElementById('mode').onchange=render
+render()
+</script></html>
