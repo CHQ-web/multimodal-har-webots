@@ -4,6 +4,7 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-21 — Seated window export and external evaluation
 
+- [Repeated K0, K1 and K3](K_STABILITY.md) with seed-specific backbones and adapters. Verified 175 matching conditions per seed and added paired comparisons with each F backbone.
 - [Evaluated K0–K3](FUSION_K.md) with paired F inputs. Verified 175 input conditions and independently replayed 1,792 external predictions on CPU.
 - [Repeated F0/F2/F3 across five seeds](F_STABILITY.md), reusing 2026 and training 12 additional models. Verified 175 matched inputs per seed and reported paired wins, ties and losses.
 - [Trained F1–F3 and replayed F0](F_DEBIAS.md) under matched masks. F2 led random joint loss on combined validation. F3 led the tracked XRF55 sitting comparison and the simultaneous 16-step feature outage on validation. Added epoch-10 checks, participant-level comparisons and a figure generator.

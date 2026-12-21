@@ -13,12 +13,14 @@ from evaluate_xrf_sitting import cohort
 
 
 def verify(root):
-    cfg=parents()
+    from repeat_k import settings
+    seed=t.read(root/"config.json")["seed"]
+    cfg=parents() if seed==2026 else settings(seed)
     t.require(cfg==t.read(root/"config.json"),"Training config")
     for name,h in t.read(root/"receipt.json").items():
         t.checked(root/name,h)
     for stage in ("gate","memory"):
-        traces={a:t.rows(root/a/stage/"masks.csv") for a in ("K1","K2","K3")}
+        traces={a:t.rows(root/a/stage/"masks.csv") for a in cfg.get("arms",("K1","K2","K3"))}
         for i in range(max(map(len,traces.values()))):
             group=[r[i] for r in traces.values() if i<len(r)]
             t.require(len({(r["order_sha256"],r["mask_sha256"]) for r in group})==1,"Unmatched corruption")
@@ -38,16 +40,18 @@ def verify(root):
 def run(root):
     audits=t.engine(t.OST.resolve())
     cfg=verify(root)
+    source=Path(cfg.get("source",FIRST))
     out=root/datetime.now().strftime("eval_%Y%m%d_%H%M%S")
     print(out,flush=True)
     snap=out/"snapshot"
     snap.mkdir(parents=True)
-    receipt=t.read(t.checked(FIRST/"inference_receipt.json",t.read(FIRST/"verification.json")["inference"]))
-    task=t.read(t.checked(FIRST/"snapshot/config.json",receipt["snapshot"]["config.json"]))
+    receipt=t.read(t.checked(source/"inference_receipt.json",t.read(source/"verification.json")["inference"]))
+    task=t.read(t.checked(source/"snapshot/config.json",receipt["snapshot"]["config.json"]))
     t.checked(task["features"],task["sha"])
     models={}
-    for arm,parent in MAP.items():
-        original=arm=="K0"
+    for arm in cfg["parents"]:
+        parent=MAP[arm]
+        original=arm=="K0" and cfg["seed"]==2026
         folder=REFERENCE/"J3" if original else root/arm/"memory"
         met=t.read(folder/"metrics.json")
         sha=met["checkpoint_sha256"] if original else met["sha"]
@@ -57,7 +61,7 @@ def run(root):
         models[arm]=dict(base,adapter=str(t.checked(folder/"best.pth",sha)),adapter_sha=sha,
                          variant="J3" if original else arm,selected=met["best_epoch"],gate_sha=gate)
     for name in ("baseline_model.py","masked_gcn_tcn.py","data.py","outages.py","task_spec.json"):
-        shutil.copyfile(t.checked(FIRST/"snapshot"/name,receipt["snapshot"][name]),snap/name)
+        shutil.copyfile(t.checked(source/"snapshot"/name,receipt["snapshot"][name]),snap/name)
     for src,dest in [("gh","history"),("i","gate"),("j","memory")]:
         shutil.copyfile(t.HERE/f"ost_fusion_{src}/model.py",snap/(dest+"_model.py"))
     shutil.copyfile(t.HERE/"ost_f_debias/eval.py",snap/"eval.py")
@@ -86,8 +90,9 @@ def report(out):
         t.checked(out/"snapshot"/name,h)
     task=t.read(out/"snapshot/config.json")
     raw=t.read(t.checked(out/"inference.json",receipt["inference"]))["predictions"]
-    old=t.read(t.checked(FIRST/"inference_receipt.json",t.read(FIRST/"verification.json")["inference"]))
-    prev=t.read(t.checked(FIRST/"inference.json",old["files"]["inference.json"]))["predictions"]
+    src=Path(cfg.get("source",FIRST))
+    old=t.read(t.checked(src/"inference_receipt.json",t.read(src/"verification.json")["inference"]))
+    prev=t.read(t.checked(src/"inference.json",old["files"]["inference.json"]))["predictions"]
     predictions={}; checks=0
     for source,n in [("validation",5157),("xrf",112),("xrf_tracked",112)]:
         predictions[source]={}
@@ -111,7 +116,7 @@ def report(out):
         score=metrics(y,predictions["validation"]["clean"][arm])
         met=t.read(Path(m["adapter"]).parent/"metrics.json")
         t.require(score["confusion"]==met["validation"]["confusion_matrix"],"Validation mismatch")
-        if arm=="K0":
+        if arm=="K0" and cfg["seed"]==2026:
             v=predictions["validation"]["clean"][arm]
             t.require(hashlib.sha256(v.astype("<i8").tobytes()).hexdigest()==met["prediction_sha256"],"J3 mismatch")
         base=ReferenceGCNTCN()
@@ -135,7 +140,7 @@ def report(out):
                  ("UP-Fall","validation",y,domain=="UP-Fall"),("XRF55","xrf",d["y"],slice(None)),
                  ("Tracked","xrf_tracked",d["y"],slice(None))]:
         external=source!="validation"
-        for arm in [*MAP,*MAP.values()]:
+        for arm in [*cfg["parents"],*(MAP[a] for a in cfg["parents"])]:
             rec={}
             for k,g in predictions[source].items():
                 stat=metrics(truth[idx],g[arm][idx])
@@ -149,10 +154,12 @@ def report(out):
             for k in ("clean","pose_tail_16"):
                 g=predictions[source][k]
                 for a,b in [("K0","K1"),("K0","K2"),("K0","K3"),("F3","K3"),("K1","K3")]:
+                    if b not in cfg["parents"]:
+                        continue
                     pairs.append(dict(domain=name,scenario=k,baseline=a,arm=b,**paired(g[a],g[b],d["group"])))
     for name,items in [("conditions",details),("overview",overview),("paired",pairs)]:
         t.write_rows(out/(name+".csv"),items)
-    t.write_json(out/"verification.json",dict(status="PASS",seed=2026,test_used=False,cpu_predictions=verified,
+    t.write_json(out/"verification.json",dict(status="PASS",seed=cfg["seed"],test_used=False,cpu_predictions=verified,
               conditions=checks,engine=t.REV,script=t.checksum(Path(__file__)),
               files={p.name:t.checksum(p) for p in out.iterdir() if p.is_file()}))
     print("PASS",out)

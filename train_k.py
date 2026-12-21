@@ -55,8 +55,10 @@ def train(root,cfg,arrays,arm,stage):
                                       generator=torch.Generator().manual_seed(cfg["seed"]))
     logs=[]; masks=[]; best=(-1.,-float("inf"))
     start=time.perf_counter()
-    old=Path(cfg["gate"]).parent if gate else REFERENCE
-    archive=t.rows(old/"training_masks.csv")
+    archive=[]
+    if cfg["seed"]==2026:
+        old=Path(cfg["gate"]).parent if gate else REFERENCE
+        archive=t.rows(old/"training_masks.csv")
     for epoch in range(1,(100 if gate else 12)+1):
         order=list(loader)[0]
         i=epoch+(0 if gate else cfg["mask_offset"])
