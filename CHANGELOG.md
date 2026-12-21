@@ -2,8 +2,9 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
-## 2026-12-21 — Seated window export
+## 2026-12-21 — Seated window export and external evaluation
 
+- [Replayed frozen GCN-TCN and J3](XRF55_SITTING_GENERALIZATION.md) twice with Open-ScientistTwo and checked all predictions independently on CPU. Sitting recall reached 97.32% and 41.07% respectively. Added per-participant metrics, paired intervals, a seed sensitivity check and a figure generator.
 - The [XRF55 screen](SITTING_ROUND3.md) retained 112 of 266 training clips across 18 of 19 participants. Added an offline viewer and verified 3,584 distinct frames. The 15 fps and 25 Hz exports represent the same takes.
 - Reviewed the sampled poses from two additional Semantic2D scenes. The single candidate track was behind a table. No additional paired windows qualified.
 

@@ -88,3 +88,7 @@ These checks are separate from the frozen Webots experiments.
 - Preserve the earlier lobby split and the frozen Webots results. Keep reviewed floor windows separate. For cross-floor learning, derive training targets only from the source floor. Use target-floor beam labels only for scoring frozen decisions.
 - Distinguish scan availability, coverage, semantic support for a person and evidence that a return belongs to the tracked person. Report missing references separately. Keep the frame 1960 reference unknown. Report rejections alongside reductions in false matches.
 - Inspect candidate images for furniture, truncation and crossed legs. Count distinct source intervals once and group fragments of a single participant together. For XRF55 scene 1, restrict development to trials 01–14. Check the stable prefix of action 37 before assigning Sitting. Keep RGB-only candidates separate from paired sensor evaluations.
+
+### External Sitting evaluation (2026-12-21)
+
+Compare the frozen 2026-seed GCN-TCN A and J3 classifiers on identical 25 Hz inputs. Count each XRF55 trial once. Divide the number of predictions for each class by all 112 seated windows. Report paired subject-level comparisons alongside pooled recall, and resample participants jointly when estimating intervals. Use the four other J3 checkpoints for sensitivity analysis only. Leave the original three-class test sets and the model selection rules unchanged.
