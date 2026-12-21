@@ -81,13 +81,13 @@ def plan():
                           "challenge_visual.py","association_variants.py")})
 
 
-def worker(dst):
+def worker(dst, plan_builder=plan):
     from prepare_safer_windows import CudaPose, prepared_frames, prefetch, extract_frame
     from association_variants import make_tracker
     from challenge_visual import setup_detector
     from causal_occlusion_recovery import normalize_pose
     cfg = read(dst/"plan.json")
-    require(cfg==plan(),"Plan changed")
+    require(cfg==plan_builder(),"Plan changed")
     pose = CudaPose()
     detector = setup_detector()
     stats = {}

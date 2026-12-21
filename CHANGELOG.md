@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-22 — Real rise transitions
+
+- [Compared M4, N1 and N2](RISE_COMPARISON.md) with 16 real rises into Standing and 24 into Walking for training. Separated movement onset, Standing confirmation and subsequent relapses.
+
 ## 2026-12-22 — Walking and Standing confusion
 
 - [Verified 1,538,670 K3 decisions and evaluated M0–M4](M_TRANSITIONS.md) on paired development inputs. Reported first-step confusion separately from sustained confirmation and three-class robustness.
