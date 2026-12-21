@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from data import checked
+from gate_model import load as load_i
 from model import load as load_j3
 from reference_loader import load as load_reference
 
@@ -20,9 +21,11 @@ def evaluate(cfg):
         raise ValueError("Unexpected input layout")
     outputs = {}
     for name, c in cfg["models"].items():
-        loader = load_reference if c["group"] == "A" else load_j3
         path = checked(c["weights"], c["weight_sha"])
-        model = loader(path, c, cfg["classes"]).requires_grad_(False).eval()
+        loader = {"A":load_reference,"F":load_reference,"I":load_i,"J3":load_j3}[c["group"]]
+        # F was trained with joint and block dropout on the reference architecture.
+        load_cfg = dict(c, group="A") if c["group"]=="F" else c
+        model = loader(path, load_cfg, cfg["classes"]).requires_grad_(False).eval()
         with torch.inference_mode():
             logits = torch.cat([model(a,b) for a,b in zip(x.split(32), m.split(32), strict=True)])
         if logits.shape != (112,3) or not torch.isfinite(logits).all():

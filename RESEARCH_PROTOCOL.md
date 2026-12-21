@@ -91,4 +91,6 @@ These checks are separate from the frozen Webots experiments.
 
 ### External Sitting evaluation (2026-12-21)
 
+For the A/F/I/J3 diagnostic replay, keep the previous input hash and reproduce the original A and J3 logits. Use the F weights and I gate referenced by that same J3 configuration. Count newly incorrect and corrected predictions on paired windows, including the subset in which no missing joint had a prior observation.
+
 Compare the frozen 2026-seed GCN-TCN A and J3 classifiers on identical 25 Hz inputs. Count each XRF55 trial once. Divide the number of predictions for each class by all 112 seated windows. Report paired subject-level comparisons alongside pooled recall, and resample participants jointly when estimating intervals. Use the four other J3 checkpoints for sensitivity analysis only. Leave the original three-class test sets and the model selection rules unchanged.

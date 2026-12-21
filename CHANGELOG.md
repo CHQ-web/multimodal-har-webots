@@ -4,6 +4,7 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-21 — Seated window export and external evaluation
 
+- Replayed A, F, I and J3 on identical XRF55 inputs and verified all 448 predictions on CPU. The first drop in Sitting recall occurred at F, from 97.32% to 50.89%. I reached 37.50% and J3 reached 41.07%.
 - [Replayed frozen GCN-TCN and J3](XRF55_SITTING_GENERALIZATION.md) twice with Open-ScientistTwo and checked all predictions independently on CPU. Sitting recall reached 97.32% and 41.07% respectively. Added per-participant metrics, paired intervals, a seed sensitivity check and a figure generator.
 - The [XRF55 screen](SITTING_ROUND3.md) retained 112 of 266 training clips across 18 of 19 participants. Added an offline viewer and verified 3,584 distinct frames. The 15 fps and 25 Hz exports represent the same takes.
 - Reviewed the sampled poses from two additional Semantic2D scenes. The single candidate track was behind a table. No additional paired windows qualified.
