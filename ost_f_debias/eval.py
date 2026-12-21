@@ -36,6 +36,15 @@ class Predictor:
             raise ValueError("Incompatible model")
         self.net=ReferenceGCNTCN().cuda().eval()
         self.net.load_state_dict(state["state_dict"])
+        if "adapter" in model:
+            from memory_model import Memory
+            adapter=torch.load(checked(model["adapter"],model["adapter_sha"]),map_location="cpu",weights_only=True)
+            if (adapter["parent"]!=model["gate_sha"] or adapter["arm"]!=model["variant"]
+                    or adapter["epoch"]!=model["selected"] or adapter.get("base",model["sha"])!=model["sha"]):
+                raise ValueError("Incompatible memory adapter")
+            net=Memory(self.net,adapter["gate"],"J3")
+            net.restore(adapter)
+            self.net=net.cuda().eval()
         self.strip=model["arm"] in ("F1","F3")
         self.x=torch.zeros(32,32,17,4,device="cuda")
         self.m=torch.zeros(32,32,5,device="cuda")
