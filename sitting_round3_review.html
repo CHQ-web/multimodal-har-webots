@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XRF55 · 坐姿窗口复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#112d36;font:15px/1.6 "Microsoft YaHei UI",sans-serif}
+main{max-width:1160px;margin:auto;padding:26px 20px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:26px;margin:0}small,footer{color:#48616c}
+b{font-variant-numeric:tabular-nums}button,select{padding:7px 11px;border:1px solid #cbd7d7;border-radius:6px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+button:hover{border-color:#007163}button:focus-visible,select:focus-visible{outline:3px solid #4dbfaa}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:16px}
+section,aside{background:white;border:1px solid #dbe3e2;border-radius:12px;padding:16px;min-width:0}
+#stage{position:relative;margin:12px 0;background:#16252b;aspect-ratio:16/9}
+#rgb,canvas{position:absolute;width:100%;height:100%;inset:0}canvas{pointer-events:none}
+input{accent-color:#087c6d}input[type=range]{width:100%;margin:8px 0 15px}
+#play{background:#006c60;color:white;border-color:#006c60;min-width:70px}
+.push{margin-left:auto}#meta{border-top:1px solid #dee6e7;margin:15px 0 0;padding-top:12px}
+#list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:530px;overflow:auto;margin-top:12px;padding:3px}
+#list button{padding:4px;font-size:13px}#list img{width:100%;display:block;border-radius:3px}
+#list [aria-current=true]{border:2px solid #007467;color:#00685b;background:#def5ef}
+footer{margin:15px 0}#error{color:#bd3322}#subject{width:100%}
+@media(max-width:850px){.layout{grid-template-columns:1fr}#list{grid-template-columns:repeat(3,1fr);max-height:250px}main{padding:13px}h1{font-size:22px}}
+</style></head>
+<body><main>
+<header><div><small>XRF55　 /　SCENE 1　 /　训练集</small><h1>起身前的稳定坐姿</h1></div><b id="summary"></b></header>
+<div class="layout"><section>
+<div class="row"><b id="title"></b><span class="push"></span><button id="back">上一段</button><button id="next">下一段</button></div>
+<div id="stage"><img id="rgb" alt="坐姿录像帧"><canvas width="640" height="360" id="pose"></canvas></div>
+<div role="alert" id="error"></div>
+<div class="row"><b id="frame"></b><label class="push"><input type="checkbox" id="overlay" checked>显示骨架</label></div>
+<input aria-label="选择时间步" id="seek" type="range" min="0" max="31" value="0">
+<div class="row"><button id="play">播放</button><button id="prev">前一帧</button><button id="step">后一帧</button>
+<select id="rate" class="push" aria-label="采样版本"><option value="15">原始 15 fps</option><option value="25">模型输入 25 Hz</option></select></div>
+<div id="meta"></div>
+</section><aside><select id="subject" aria-label="筛选受试者"></select><div id="list"></div></aside></div>
+<footer>原始录像每段取 32 帧。模型输入取同一段开头的 32 个时间步，沿用最近已到达的原帧。两种视图共用同一个窗口编号。<br>
+本页仅含 RGB 与 RTMO 骨架预览，没有配对的 2D LiDAR。可用方向键逐帧查看，空格播放或暂停。</footer>
+</main>
+<script>
+const rows=/*DATA*/;
+const el=id=>document.getElementById(id),ctx=el('pose').getContext('2d');
+const edges=[[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[12,14],[13,15],[14,16]];
+const sub=r=>r.take.slice(0,2), trial=r=>r.take.slice(-2);
+const subjects=[...new Set(rows.map(sub))];
+el('summary').textContent=subjects.length+' 名受试者　·　'+rows.length+' 个独立录次';
+el('subject').add(new Option('全部受试者',''));
+subjects.forEach(s=>el('subject').add(new Option('受试者 '+s+'　·　'+rows.filter(r=>sub(r)===s).length+' 段',s)));
+let view=rows,index=0,i=0,timer=null;
+const path=(r,k)=>'preview/'+r.take+'/'+(r.start+k)+'.jpg';
+function draw(){
+ const r=view[index],k=el('rate').value==='15'?i:r.indices[i],xy=r.kp[k],visible=r.valid[k];
+ el('rgb').src=path(r,k);el('seek').value=i;
+ el('frame').textContent='第 '+(i+1)+' / 32 步　·　源帧 '+(r.start+k)+'　·　'+visible.reduce((a,b)=>a+b)+'/17 关节';
+ ctx.clearRect(0,0,640,360);
+ if(!el('overlay').checked)return;
+ ctx.lineWidth=2.3;ctx.strokeStyle='#30ffe2';
+ for(const [s,t] of edges)if(visible[s]&&visible[t]){
+  ctx.beginPath();ctx.moveTo(...xy[s]);ctx.lineTo(...xy[t]);ctx.stroke();
+ }
+ xy.forEach(([x,y],j)=>{if(visible[j]){ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fillStyle=j>=11?'#ffe35c':'#fff';ctx.fill()}});
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+function move(n){i=(i+n+32)%32;draw()}
+function toggle(){if(timer!==null)return stop();timer=setInterval(()=>move(1),1000/Number(el('rate').value));el('play').textContent='暂停'}
+function select(j){
+ stop();index=(j+view.length)%view.length;i=0;
+ const r=view[index];el('error').textContent='';
+ el('title').textContent='受试者 '+sub(r)+'　/　第 '+trial(r)+' 次　·　'+(index+1)+' / '+view.length;
+ el('meta').textContent='XRF55-'+r.take+'　·　原始窗口最少可见 '+r.joints+' 个关节　·　下肢最低置信度 '+r.leg.toFixed(3);
+ Array.from(el('list').children).forEach((b,n)=>b.setAttribute('aria-current',String(n===index)));
+ el('list').children[index].scrollIntoView({block:'nearest'});draw();
+}
+function filter(){
+ view=rows.filter(r=>!el('subject').value||sub(r)===el('subject').value);
+ el('list').replaceChildren();
+ view.forEach((r,n)=>{
+  const b=document.createElement('button'),img=new Image();
+  img.loading='lazy';img.alt='';img.src=path(r,15);b.append(img,sub(r)+' / '+trial(r));b.onclick=()=>select(n);el('list').append(b);
+ });select(0);
+}
+el('rgb').onerror=()=>{stop();el('error').textContent='请将本页和 preview 文件夹保存在同一目录。'};
+el('subject').onchange=filter;el('back').onclick=()=>select(index-1);el('next').onclick=()=>select(index+1);
+el('play').onclick=toggle;el('prev').onclick=()=>{stop();move(-1)};el('step').onclick=()=>{stop();move(1)};
+el('seek').oninput=()=>{stop();i=Number(el('seek').value);draw()};
+el('overlay').onchange=draw;el('rate').onchange=()=>{stop();i=0;draw()};
+document.onkeydown=e=>{
+ if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();stop();move(e.code==='ArrowLeft'?-1:1)}
+};
+filter();
+</script></body></html>

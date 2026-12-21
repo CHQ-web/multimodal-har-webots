@@ -4,11 +4,11 @@
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.
 
-## Seated activity and LiDAR coverage (2026-12-20)
+## Seated activity and LiDAR coverage (2026-12-20 and 2026-12-21)
 
 - The [reviewed floor recordings](SEMANTIC2D_JOINT.md) yielded 121 usable windows. Of 25 seated windows, only two passed both LiDAR coverage thresholds. The [raw scan audit](SITTING_OBSERVABILITY.md), [L12 candidate comparison](SEMANTIC2D_FLOOR_L12.md) and [L13 beam comparison](SEMANTIC2D_FLOOR_L13.md) explain why counting accepted scans can overstate human returns.
 - The [five-scene screen](SEMANTIC2D_SITTING_BATCH1.md) led to a [review of 86 observations](SERC86_AUDIT.md) and a [timing and projection comparison](SERC_L14_REPORT.md). The [Hong Kong development subset](SITTING_ROUND2.md) contains seven non-overlapping visual windows from one participant group. The accompanying scans lack verified person-level assignments.
-- The additional Semantic2D scripts are `fetch_sitting_round3.py`, `unpack_sitting_round3.py` and `screen_round3.py`. For [XRF55](https://aiotgroup.github.io/XRF55/), run `fetch_xrf_sitting.py 14 --rise`, `pose_xrf_sitting.py` and `check_xrf_sitting.py` in order. They screen the seated portion before standing up. Candidates still require review. These RGB clips have no paired 2D LiDAR.
+- The additional Semantic2D scripts are `fetch_sitting_round3.py`, `unpack_sitting_round3.py` and `screen_round3.py`. For [XRF55](https://aiotgroup.github.io/XRF55/), run `fetch_xrf_sitting.py 14 --rise`, `pose_xrf_sitting.py` and `check_xrf_sitting.py` in order. The [third sitting subset](SITTING_ROUND3.md) retains 112 seated prefixes from 18 participants. These RGB clips have no paired 2D LiDAR. Both new Semantic2D recordings yielded zero accepted windows under the visibility checks.
 
 ## Real-data development (2026-12-18 and 2026-12-19)
 

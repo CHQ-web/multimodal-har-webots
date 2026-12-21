@@ -2,6 +2,11 @@
 
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
+## 2026-12-21 — Seated window export
+
+- The [XRF55 screen](SITTING_ROUND3.md) retained 112 of 266 training clips across 18 of 19 participants. Added an offline viewer and verified 3,584 distinct frames. The 15 fps and 25 Hz exports represent the same takes.
+- Reviewed the sampled poses from two additional Semantic2D scenes. The single candidate track was behind a table. No additional paired windows qualified.
+
 ## 2026-12-20 — Seated activity and LiDAR reliability
 
 - Reviewed 218 floor annotations and retained 121 windows in a separate development set. Added raw scan diagnostics and L12–L13 comparisons for candidate clusters and individual beams.
