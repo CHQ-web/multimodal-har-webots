@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[K0, K1 and K3 transition timing](K_TRANSITIONS.md) compares confirmation and recovery on annotated changes. K3 took longer to confirm Standing than K0 and K1. Blocking joint carryover increased its average delay.
+
 [SAFER-Activities and JRDB preparation](REAL_DATA_PREPARATION.md) covers the separate real-data workflow, access requirements and readiness checks. All real-data files stay outside the repository.
 
 RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware video and virtual 2D LiDAR association in Webots. This repository contains the experiment code, reproducible world/scenario definitions and research documentation; generated datasets, model checkpoints, large videos and runtime environments are retained locally.

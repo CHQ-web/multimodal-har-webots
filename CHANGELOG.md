@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-22 — Transition timing
+
+- [Replayed 15 frozen K models](K_TRANSITIONS.md) twice on 57 transitions and 25 stable controls. Logged post-gap Sitting runs and relapses separately from time to first Standing confirmation.
+
 This log records implemented changes and observed results, not projected improvements. Keep the first held-out experiment immutable. Record substantive new work by date, including negative results and limitations; do not add an empty entry merely to make a daily commit.
 
 ## 2026-12-21 — Seated window export and external evaluation
