@@ -98,3 +98,9 @@ Compare the frozen 2026-seed GCN-TCN A and J3 classifiers on identical 25 Hz inp
 ### Exploratory F diagnostics
 
 Replay archived training masks and compare frozen A, C, E and F on the same seated windows. Hold the joints fixed when replacing the box source. Separate pose normalization from motion channels and pair each perturbation with the unmodified prediction. Check direction and size changes against three-class validation, including Standing mistaken for Sitting. Treat this cohort as development data for future model changes. See [F diagnostics](XRF55_F_DIAGNOSIS.md).
+
+### F0–F3 feature ablation
+
+Use archived F as F0 for seed 2026. F1 zeros the width and height inputs in training and inference. F2 horizontally reflects half the training windows in expectation, with a consistent flip across all 32 steps, left/right joint permutation and horizontal velocity reversal. F3 combines both transformations. All four retain the same box-based skeleton normalization, architecture, sample order and pre-reflection dropout masks over shared epochs.
+
+Select by clean combined validation Macro-F1, breaking ties by lower loss. Report epoch 10 separately. Compare external Sitting recall, Standing false positives on validation and validation Macro-F1. For random joint loss average five masks per level and five nonzero levels. For contiguous skeleton loss average 18 full, upper and lower outages. Keep box-only and simultaneous outages separate. XRF55 labels are excluded from training and checkpoint selection. No LiDAR or held-out data enter this diagnostic.

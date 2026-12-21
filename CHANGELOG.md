@@ -4,6 +4,7 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-21 — Seated window export and external evaluation
 
+- [Trained F1–F3 and replayed F0](F_DEBIAS.md) under matched masks. F2 led random joint loss on combined validation. F3 led the tracked XRF55 sitting comparison and the simultaneous 16-step feature outage on validation. Added epoch-10 checks, participant-level comparisons and a figure generator.
 - [Audited F](XRF55_F_DIAGNOSIS.md) with frozen A, C, E and F, re-extracted tracked boxes and replayed 32 conditions twice. Replacing both box-dependent inputs reduced F to 39 correct seated predictions. The original checkpoints remain unchanged.
 - Replayed A, F, I and J3 on identical XRF55 inputs and verified all 448 predictions on CPU. The first drop in Sitting recall occurred at F, from 97.32% to 50.89%. I reached 37.50% and J3 reached 41.07%.
 - [Replayed frozen GCN-TCN and J3](XRF55_SITTING_GENERALIZATION.md) twice with Open-ScientistTwo and checked all predictions independently on CPU. Sitting recall reached 97.32% and 41.07% respectively. Added per-participant metrics, paired intervals, a seed sensitivity check and a figure generator.

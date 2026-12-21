@@ -6,6 +6,7 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 
 ## Seated activity and LiDAR coverage (2026-12-20 and 2026-12-21)
 
+- [F0–F3 feature ablation](F_DEBIAS.md) compares box size removal and horizontal reflection. On 112 XRF55 seated windows F2 recognized 107 with skeleton boxes and F3 recognized 111 with tracked boxes. F0 retained the highest clean three-class validation Macro-F1.
 - [F training and input diagnostics](XRF55_F_DIAGNOSIS.md) reproduced all 25 mask schedules. Changing only the box-height feature by −10% raised F's seated count from 57 to 111 of 112, but raised false Sitting predictions on 2,062 validation Standing windows from 5 to 280.
 - The [four-model follow-up](XRF55_SITTING_GENERALIZATION.md) found the largest recall drop between A and F. Before introducing the learned gate, F already misclassified 55 seated windows as standing. All 55 remained misclassified by J3.
 - [Frozen GCN-TCN and J3 on XRF55](XRF55_SITTING_GENERALIZATION.md) compares 112 seated windows across 18 participants. GCN-TCN correctly classified 109 and J3 correctly classified 46. Both models labelled all their errors as standing. These figures measure Sitting recall on a single-class development subset.
