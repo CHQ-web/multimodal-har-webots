@@ -4,6 +4,7 @@ This log records implemented changes and observed results, not projected improve
 
 ## 2026-12-21 — Seated window export and external evaluation
 
+- [Repeated F0/F2/F3 across five seeds](F_STABILITY.md), reusing 2026 and training 12 additional models. Verified 175 matched inputs per seed and reported paired wins, ties and losses.
 - [Trained F1–F3 and replayed F0](F_DEBIAS.md) under matched masks. F2 led random joint loss on combined validation. F3 led the tracked XRF55 sitting comparison and the simultaneous 16-step feature outage on validation. Added epoch-10 checks, participant-level comparisons and a figure generator.
 - [Audited F](XRF55_F_DIAGNOSIS.md) with frozen A, C, E and F, re-extracted tracked boxes and replayed 32 conditions twice. Replacing both box-dependent inputs reduced F to 39 correct seated predictions. The original checkpoints remain unchanged.
 - Replayed A, F, I and J3 on identical XRF55 inputs and verified all 448 predictions on CPU. The first drop in Sitting recall occurred at F, from 97.32% to 50.89%. I reached 37.50% and J3 reached 41.07%.

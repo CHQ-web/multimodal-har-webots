@@ -20,7 +20,7 @@ def model_root(folder,cfg,arm):
 
 def validate(folder):
     cfg=read(folder/"config.json")
-    require(cfg["arms"]==list(ARMS) and cfg["engine"]==REV and not cfg["test_used"]
+    require(cfg["arms"] in (list(ARMS),["F0","F2","F3"]) and cfg["engine"]==REV and not cfg["test_used"]
             and cfg["frozen_F0"]==(cfg["seed"]==2026),"Invalid training settings")
     prior=read(CONTROL/"verification.json")
     require(prior["status"]=="PASS" and not prior["test_used"],"Archive unverified")
@@ -33,7 +33,7 @@ def validate(folder):
     for name,h in cfg["code"].items():
         checked(HERE/name,h)
     models={}; traces={}; log=[]
-    for arm in ARMS:
+    for arm in cfg["arms"]:
         root=model_root(folder,cfg,arm)
         metrics=read(root/"metrics.json")
         check_selection(root,cfg,metrics,40003)

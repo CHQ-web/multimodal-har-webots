@@ -107,7 +107,7 @@ def report(out):
         require(len(raw[source])==58+int(source=="xrf"),"Scenario count")
         pred[source]={k:{a:decode(v,n) for a,v in r["predictions"].items()} for k,r in raw[source].items()}
     verified=reference(pred["validation"],pred["xrf"]) if cfg["frozen_F0"] else 0
-    for arm in ARMS:
+    for arm in cfg["arms"]:
         require(np.array_equal(pred["xrf"]["tracked"][arm],pred["xrf_tracked"]["clean"][arm]),
                 "Tracking cross-check")
         root=model_root(folder,cfg,arm)
@@ -126,7 +126,7 @@ def report(out):
                                    ("UP-Fall",y,domain=="UP-Fall","validation"),
                                    ("XRF55",d["y"],np.ones(len(d["y"]),bool),"xrf"),
                                    ("XRF55_tracked",d["y"],np.ones(len(d["y"]),bool),"xrf_tracked")]:
-        for arm in ARMS:
+        for arm in cfg["arms"]:
             records={}
             for scenario,outputs in pred[source].items():
                 p=outputs[arm]
@@ -144,6 +144,8 @@ def report(out):
     for k in ("clean","tracked","pose_tail_16","tracked_pose_tail_16"):
         v=pred["xrf_tracked"]["pose_tail_16"] if k=="tracked_pose_tail_16" else pred["xrf"][k]
         for a,b in [("F0","F1"),("F0","F2"),("F0","F3"),("F1","F3"),("F2","F3")]:
+            if a not in cfg["arms"] or b not in cfg["arms"]:
+                continue
             changes.append(dict(scenario=k,baseline=a,arm=b,**paired(v[a],v[b],d["group"])))
     files={}
     for name,items in [("conditions",all_rows),("epoch10",fixed),("paired",changes),("xrf_predictions",by_window),
