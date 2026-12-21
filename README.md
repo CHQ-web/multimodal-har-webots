@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[M0–M4 transition features](M_TRANSITIONS.md) compares four Walking versus Standing corrections on frozen K3 models. M4 shortened confirmation by 52 ms under simulated outages. First-step Walking errors remained at 90%.
+
 [K0, K1 and K3 transition timing](K_TRANSITIONS.md) compares confirmation and recovery on annotated changes. K3 took longer to confirm Standing than K0 and K1. Blocking joint carryover increased its average delay.
 
 [SAFER-Activities and JRDB preparation](REAL_DATA_PREPARATION.md) covers the separate real-data workflow, access requirements and readiness checks. All real-data files stay outside the repository.
