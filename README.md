@@ -6,6 +6,7 @@ RF-DETR Nano + ByteTrack + RTMO + lightweight GCN-TCN, with reliability-aware vi
 
 ## Seated activity and LiDAR coverage (2026-12-20 and 2026-12-21)
 
+- [F training and input diagnostics](XRF55_F_DIAGNOSIS.md) reproduced all 25 mask schedules. Changing only the box-height feature by −10% raised F's seated count from 57 to 111 of 112, but raised false Sitting predictions on 2,062 validation Standing windows from 5 to 280.
 - The [four-model follow-up](XRF55_SITTING_GENERALIZATION.md) found the largest recall drop between A and F. Before introducing the learned gate, F already misclassified 55 seated windows as standing. All 55 remained misclassified by J3.
 - [Frozen GCN-TCN and J3 on XRF55](XRF55_SITTING_GENERALIZATION.md) compares 112 seated windows across 18 participants. GCN-TCN correctly classified 109 and J3 correctly classified 46. Both models labelled all their errors as standing. These figures measure Sitting recall on a single-class development subset.
 - The [reviewed floor recordings](SEMANTIC2D_JOINT.md) yielded 121 usable windows. Of 25 seated windows, only two passed both LiDAR coverage thresholds. The [raw scan audit](SITTING_OBSERVABILITY.md), [L12 candidate comparison](SEMANTIC2D_FLOOR_L12.md) and [L13 beam comparison](SEMANTIC2D_FLOOR_L13.md) explain why counting accepted scans can overstate human returns.
