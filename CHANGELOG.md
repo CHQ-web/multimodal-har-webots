@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-22 — Confirmation stability
+
+- [Replayed six policies](RISE_STABILITY.md) on shared causal windows. Verified 284,130 archived decisions and measured early Standing predictions, Walking relapses and sustained confirmation.
+
 ## 2026-12-22 — Real rise transitions
 
 - [Compared M4, N1 and N2](RISE_COMPARISON.md) with 16 real rises into Standing and 24 into Walking for training. Separated movement onset, Standing confirmation and subsequent relapses.

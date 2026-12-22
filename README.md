@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[N3–N5 rise stability](RISE_STABILITY.md) compares hysteresis, adaptive confirmation and a learned getting-up state against M4, N1 and N2.
+
 [Real rise training and M4 comparison](RISE_COMPARISON.md) adds 40 real transitions. N2 reduced Walking predictions after the Standing label but frequently reverted to Walking after confirmation.
 
 [M0–M4 transition features](M_TRANSITIONS.md) compares four Walking versus Standing corrections on frozen K3 models. M4 shortened confirmation by 52 ms under simulated outages. First-step Walking errors remained at 90%.
