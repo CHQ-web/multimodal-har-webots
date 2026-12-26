@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Three-class fusion
+
+- [Evaluated M7–M10](SEMANTIC_THREE_WAY.md) with training-track exclusion, five frozen seeds and repeated inference. Separated geometry, LiDAR and gate contributions.
+
 ## 2026-12-27 — Semantic2D fusion
 
 - [Evaluated M1–M6 on the P4 baseline](SEMANTIC_P4_FUSION.md) with real laser scans and odometry, verified duplicate runs, and compared within-scene shuffled scores.
