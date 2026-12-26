@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Walking protection
+
+- [Compared M11–M14 with M9 and M10](SEMANTIC_WALK.md) across two verified runs. Added fixed and shuffled gate controls, paired error counts and a bound on recoverable walking errors.
+
 ## 2026-12-27 — Three-class fusion
 
 - [Evaluated M7–M10](SEMANTIC_THREE_WAY.md) with training-track exclusion, five frozen seeds and repeated inference. Separated geometry, LiDAR and gate contributions.
