@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Semantic2D fusion
+
+- [Evaluated M1–M6 on the P4 baseline](SEMANTIC_P4_FUSION.md) with real laser scans and odometry, verified duplicate runs, and compared within-scene shuffled scores.
+
 ## 2026-12-27 — Target selection and window recovery
 
 - [Reproduced all 258,190 baseline outputs](P_CONTINUITY.md) and evaluated four paired policies. Added local visual checks and an interactive timeline. Recorded the accuracy trade-off on newly covered frames.

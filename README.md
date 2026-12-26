@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Semantic2D P4 and LiDAR fusion](SEMANTIC_P4_FUSION.md) compares six decision-level variants. Equal-weight L8 improved Standing recall most, with more Walking false positives. Weighted L8 preserved the reverse error rate.
+
 [P1–P4 identity continuity and coverage](P_CONTINUITY.md) compares target selection and short-gap recovery on four complete recordings. P4 restored 1,324 labelled frames. Standing recall on the added frames was 60.58%.
 
 [Continuous SAFER validation](CONTINUOUS_SAFER.md) compares M4, N4 and N5 across four complete videos. Includes coverage, action changes, sustained errors and shared pipeline throughput.
