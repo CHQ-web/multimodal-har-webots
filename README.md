@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[P1–P4 identity continuity and coverage](P_CONTINUITY.md) compares target selection and short-gap recovery on four complete recordings. P4 restored 1,324 labelled frames. Standing recall on the added frames was 60.58%.
+
 [Continuous SAFER validation](CONTINUOUS_SAFER.md) compares M4, N4 and N5 across four complete videos. Includes coverage, action changes, sustained errors and shared pipeline throughput.
 
 [N3–N5 rise stability](RISE_STABILITY.md) compares hysteresis, adaptive confirmation and a learned getting-up state against M4, N1 and N2.

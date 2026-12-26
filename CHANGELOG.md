@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Target selection and window recovery
+
+- [Reproduced all 258,190 baseline outputs](P_CONTINUITY.md) and evaluated four paired policies. Added local visual checks and an interactive timeline. Recorded the accuracy trade-off on newly covered frames.
+
 ## 2026-12-26 — Continuous video validation
 
 - [Processed 51,638 frames](CONTINUOUS_SAFER.md) across four SAFER development videos. Matched all 154,914 online decisions during replay, compared five seeds and added an offline timeline viewer.
