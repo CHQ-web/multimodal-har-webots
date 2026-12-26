@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Continuous SAFER validation](CONTINUOUS_SAFER.md) compares M4, N4 and N5 across four complete videos. Includes coverage, action changes, sustained errors and shared pipeline throughput.
+
 [N3–N5 rise stability](RISE_STABILITY.md) compares hysteresis, adaptive confirmation and a learned getting-up state against M4, N1 and N2.
 
 [Real rise training and M4 comparison](RISE_COMPARISON.md) adds 40 real transitions. N2 reduced Walking predictions after the Standing label but frequently reverted to Walking after confirmation.

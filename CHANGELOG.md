@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-26 — Continuous video validation
+
+- [Processed 51,638 frames](CONTINUOUS_SAFER.md) across four SAFER development videos. Matched all 154,914 online decisions during replay, compared five seeds and added an offline timeline viewer.
+
 ## 2026-12-22 — Confirmation stability
 
 - [Replayed six policies](RISE_STABILITY.md) on shared causal windows. Verified 284,130 archived decisions and measured early Standing predictions, Walking relapses and sustained confirmation.
