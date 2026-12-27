@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Walking error diagnosis
+
+- [Audited ten Semantic2D windows](SEMANTIC_WALK_DIAGNOSIS.md) with two identical runs, per-seed contribution checks, cluster-width sensitivity and a local frame viewer.
+
 ## 2026-12-27 — Walking protection
 
 - [Compared M11–M14 with M9 and M10](SEMANTIC_WALK.md) across two verified runs. Added fixed and shuffled gate controls, paired error counts and a bound on recoverable walking errors.

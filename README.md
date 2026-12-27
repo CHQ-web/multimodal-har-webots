@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Walking error diagnosis](SEMANTIC_WALK_DIAGNOSIS.md) reviews all ten affected windows with original frames, track continuity, lower-body movement, platform odometry and projected laser returns. Labels remain unchanged.
+
 [Walking protection and adaptive boundaries](SEMANTIC_WALK.md) compares M11–M14 against M9 and M10. Sustained image motion rescued some walking windows but introduced more standing errors. The gate controls quantify which errors a bounded LiDAR weight can correct.
 
 [Three-class Semantic2D comparison](SEMANTIC_THREE_WAY.md) tests posture geometry and LiDAR in M7–M10 against M1, M3 and M4. The joint model improved floor-level Macro-F1 but confused more walking windows with standing in the lobby.
