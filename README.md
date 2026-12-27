@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Standing error diagnosis](SEMANTIC_STANDING_DIAGNOSIS.md) compares body sway, keypoint smoothing, box smoothing and camera motion compensation in six standing windows. The full floor replay also measures the cost in walking recall.
+
 [Walking error diagnosis](SEMANTIC_WALK_DIAGNOSIS.md) reviews all ten affected windows with original frames, track continuity, lower-body movement, platform odometry and projected laser returns. Labels remain unchanged.
 
 [Walking protection and adaptive boundaries](SEMANTIC_WALK.md) compares M11–M14 against M9 and M10. Sustained image motion rescued some walking windows but introduced more standing errors. The gate controls quantify which errors a bounded LiDAR weight can correct.

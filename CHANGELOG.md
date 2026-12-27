@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-27 — Standing error diagnosis
+
+- [Replayed 121 floor windows](SEMANTIC_STANDING_DIAGNOSIS.md) with frozen M10 and ten input controls. Checked 114 native frames, exact RF-DETR box matches, repeatability and per-seed transitions.
+
 ## 2026-12-27 — Walking error diagnosis
 
 - [Audited ten Semantic2D windows](SEMANTIC_WALK_DIAGNOSIS.md) with two identical runs, per-seed contribution checks, cluster-width sensitivity and a local frame viewer.

@@ -1,5 +1,7 @@
 # Semantic2D 的 10 个 Walking → Standing 误判窗口
 
+另见[反方向的站立误判诊断](SEMANTIC_STANDING_DIAGNOSIS.md)，其中逐窗检验了姿态波动、检测框与相机运动。
+
 2026-12-27 · Open-ScientistTwo 本地 runner · Semantic2D 开发验证
 
 **主要问题集中在三处。** 大厅 ID 78 的前两窗疑似把站立标成了行走，第三窗跨越起步。M10 的站坐几何项在部分真实迈步时仍给站立加分。手提包、推车与腿部投影重叠时，雷达归属也有不确定性。这 10 窗没有发现明显串轨。
