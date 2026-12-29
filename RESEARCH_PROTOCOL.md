@@ -126,3 +126,7 @@ Measure synchronized device time on isolated post-extraction windows. Use SAFER 
 ## S0–S5 gait and motion reliability
 
 Keep M10, the five K3 seeds and P4 routes fixed. Compare smoothing, local background compensation, bilateral gait and robust world-frame laser displacement individually against S0 and then jointly. Fit the two new binary heads solely on the lobby training tracks. Allow three-class decisions to change. Audit paired gains, new errors, Sitting losses and the common-support subset. Report separate optical flow cost, synchronized post-extraction inference time and SAFER switch delays without radar. The restriction to Walking–Standing swaps was explored after observing S3 and requires independent replication. See [S results](SEMANTIC_S.md).
+
+## T0–T5 hierarchical recognition and gait gating
+
+Reproduce S0, S3 and the restricted correction policy on the same windows. Train the Sitting branch on lobby training tracks alone. Use leave-one-track-out cue correctness for gate supervision. Compare the learned gait weight with both 0.5 and the training mean, then adjust the existing radar term separately. Distinguish corrected swaps from wrong Sitting decisions. Report early post-rise labels, paired resampling by scene and track, and both confirmation and computational latency. Keep the independent test split unused. See [T results](SEMANTIC_T.md).

@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Hierarchical action decisions and gait reliability
+
+Added [T0–T5](SEMANTIC_T.md), a constant-weight control, paired track resampling and a post-rise audit. The learned posture split recovered Sitting decisions but delayed stand-up confirmation. Gait gating improved over the fixed hierarchical rule on only one window. The original deployment is unchanged.
+
 ## 2026-12-30 — Gait and motion reliability
 
 Added [S0–S5](SEMANTIC_S.md) with verified RGB flow, motion-compensated laser observations, 151 development windows, five frozen seeds and 57 SAFER switches. S3 reduced Walking–Standing swaps from 64 to 54 but lost ten correct Sitting decisions. Reported the subsequent restricted decision check separately. Kept M10 unchanged.

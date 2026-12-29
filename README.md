@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[T0–T5 hierarchical recognition and gait reliability](SEMANTIC_T.md) separates Sitting protection, a learned posture split, and adaptive gait and radar weights. T4 has the best development Macro-F1. T2 preserves the baseline rise confirmation time.
+
 [S0–S5 gait and motion reliability](SEMANTIC_S.md) compares causal joint smoothing, background compensation, bilateral gait evidence and world-frame LiDAR displacement. A separate exploratory check limits gait corrections to Walking and Standing.
 
 [R0–R5 predictive visual reliability](SEMANTIC_R.md) replays six policies on 151 Semantic2D development windows. The existing M10 baseline retains higher Sitting recall with the same Walking–Standing confusion rate. Separate controls measure post-extraction latency and SAFER transition timing.
