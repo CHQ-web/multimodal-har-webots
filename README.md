@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Semantic2D gait and dropout warning](SEMANTIC_Q.md) compares raw and compensated tracks, paired leg candidates and LiDAR motion history images. It also measures how early pose quality predicts missing joints on a different floor.
+
 [RTMO visual sensitivity](SEMANTIC_VISUAL_DEPENDENCY.md) compares eight image inputs on 121 reviewed floor windows with fixed tracking and LiDAR evidence. The original images tied for the highest M10 Macro-F1 at 80.89%. None of the transformations corrected the 22 standing-to-walking errors.
 
 [Standing error diagnosis](SEMANTIC_STANDING_DIAGNOSIS.md) compares body sway, keypoint smoothing, box smoothing and camera motion compensation in six standing windows. The full floor replay also measures the cost in walking recall.

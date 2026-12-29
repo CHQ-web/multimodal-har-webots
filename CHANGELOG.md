@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — LiDAR motion histories and pose dropout
+
+- [Ran Q0–Q3](SEMANTIC_Q.md) on 269 development windows. Added same-window and fallback comparisons, point reference checks and a local MHI viewer. Evaluated one- and three-frame dropout warning across floors on 8,704 tracked observations.
+
 ## 2026-12-30 — RTMO visual sensitivity
 
 - [Compared V0–V7](SEMANTIC_VISUAL_DEPENDENCY.md) on 1,817 distinct camera frames with frozen tracks and five M10 seeds. Added per-joint coverage, matched three-frame residuals, action confusion and a local HTML report. Two evaluations of the same pose caches produced identical files.
