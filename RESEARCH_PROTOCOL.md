@@ -116,3 +116,9 @@ Count native camera exposures once per scene, track and frame. Report full-frame
 Fit walking vs standing heads on the reviewed lobby training split. Check eligible support and abstentions separately from conditional performance on lobby validation and the two floors. Compare the same windows before interpreting paired surfaces or motion history features. Raw scan semantics enter only post-hoc QA. Use Sitting as a separate coverage check. The Q1-first fallback and feature subsets are exploratory.
 
 For pose warning use complete tracked observations, training on one floor and validating on the other in both directions. Compute predictors from the current and earlier frames only. Evaluate one- and three-frame horizons, event-level advance notice and frame-level false alarms. Treat the stricter threshold as exploratory. These diagnostics leave frozen activity decisions unchanged. See [Q results](SEMANTIC_Q.md).
+
+## R0–R5 predictive visual reliability
+
+Replay M10 and five replacements on the same reviewed windows, frozen seeds, track segments and output eligibility. Check instantaneous versus predictive weighting, then separately cross short pose memory with Q1-first radar substitution. Report both directions of Walking–Standing confusion, Sitting recall, coverage, paired corrections and losses. Keep abstentions in the denominators. Inspect the change in class scores even when labels agree.
+
+Measure synchronized device time on isolated post-extraction windows. Use SAFER switches separately for a visual-only transfer control. No synchronized labelled switch boundary is available in the reviewed Semantic2D sequences. Preserve the independent test split and require identical outputs from two full development runs. See [R results](SEMANTIC_R.md).

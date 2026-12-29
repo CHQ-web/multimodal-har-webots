@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Predictive visual reliability
+
+Added [R0–R5](SEMANTIC_R.md) with frozen P4 routing, cross-floor dropout scores, short joint memory and Q1/Q2 radar substitution. Two runs matched across all output hashes. None of the five variants corrected a Walking–Standing swap. Retained M10. Added a paired change audit, 57 SAFER transitions, RTX 4050 timing and a local report.
+
 ## 2026-12-30 — LiDAR motion histories and pose dropout
 
 - [Ran Q0–Q3](SEMANTIC_Q.md) on 269 development windows. Added same-window and fallback comparisons, point reference checks and a local MHI viewer. Evaluated one- and three-frame dropout warning across floors on 8,704 tracked observations.
