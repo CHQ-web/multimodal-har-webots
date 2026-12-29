@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — RTMO visual sensitivity
+
+- [Compared V0–V7](SEMANTIC_VISUAL_DEPENDENCY.md) on 1,817 distinct camera frames with frozen tracks and five M10 seeds. Added per-joint coverage, matched three-frame residuals, action confusion and a local HTML report. Two evaluations of the same pose caches produced identical files.
+
 ## 2026-12-27 — Standing error diagnosis
 
 - [Replayed 121 floor windows](SEMANTIC_STANDING_DIAGNOSIS.md) with frozen M10 and ten input controls. Checked 114 native frames, exact RF-DETR box matches, repeatability and per-seed transitions.

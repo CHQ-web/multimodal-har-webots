@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[RTMO visual sensitivity](SEMANTIC_VISUAL_DEPENDENCY.md) compares eight image inputs on 121 reviewed floor windows with fixed tracking and LiDAR evidence. The original images tied for the highest M10 Macro-F1 at 80.89%. None of the transformations corrected the 22 standing-to-walking errors.
+
 [Standing error diagnosis](SEMANTIC_STANDING_DIAGNOSIS.md) compares body sway, keypoint smoothing, box smoothing and camera motion compensation in six standing windows. The full floor replay also measures the cost in walking recall.
 
 [Walking error diagnosis](SEMANTIC_WALK_DIAGNOSIS.md) reviews all ten affected windows with original frames, track continuity, lower-body movement, platform odometry and projected laser returns. Labels remain unchanged.
