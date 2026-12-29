@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Gait and motion reliability
+
+Added [S0–S5](SEMANTIC_S.md) with verified RGB flow, motion-compensated laser observations, 151 development windows, five frozen seeds and 57 SAFER switches. S3 reduced Walking–Standing swaps from 64 to 54 but lost ten correct Sitting decisions. Reported the subsequent restricted decision check separately. Kept M10 unchanged.
+
 ## 2026-12-30 — Predictive visual reliability
 
 Added [R0–R5](SEMANTIC_R.md) with frozen P4 routing, cross-floor dropout scores, short joint memory and Q1/Q2 radar substitution. Two runs matched across all output hashes. None of the five variants corrected a Walking–Standing swap. Retained M10. Added a paired change audit, 57 SAFER transitions, RTX 4050 timing and a local report.

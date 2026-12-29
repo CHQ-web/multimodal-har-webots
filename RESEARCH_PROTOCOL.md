@@ -122,3 +122,7 @@ For pose warning use complete tracked observations, training on one floor and va
 Replay M10 and five replacements on the same reviewed windows, frozen seeds, track segments and output eligibility. Check instantaneous versus predictive weighting, then separately cross short pose memory with Q1-first radar substitution. Report both directions of Walking–Standing confusion, Sitting recall, coverage, paired corrections and losses. Keep abstentions in the denominators. Inspect the change in class scores even when labels agree.
 
 Measure synchronized device time on isolated post-extraction windows. Use SAFER switches separately for a visual-only transfer control. No synchronized labelled switch boundary is available in the reviewed Semantic2D sequences. Preserve the independent test split and require identical outputs from two full development runs. See [R results](SEMANTIC_R.md).
+
+## S0–S5 gait and motion reliability
+
+Keep M10, the five K3 seeds and P4 routes fixed. Compare smoothing, local background compensation, bilateral gait and robust world-frame laser displacement individually against S0 and then jointly. Fit the two new binary heads solely on the lobby training tracks. Allow three-class decisions to change. Audit paired gains, new errors, Sitting losses and the common-support subset. Report separate optical flow cost, synchronized post-extraction inference time and SAFER switch delays without radar. The restriction to Walking–Standing swaps was explored after observing S3 and requires independent replication. See [S results](SEMANTIC_S.md).
