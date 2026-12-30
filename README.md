@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Cross-person and cross-scene replay](CROSS_RISE.md) checks W4, X3, X5 and torso-constrained X5+ on SAFER, XRF55 and MSR Daily Activity 3D. It separates the design case from new rises and pairs every seed with the same input and follow-up.
+
 [X0–X5 post-confirmation stability](SEMANTIC_X.md) compares fixed and motion-adaptive standing holds. X3 and X5 prevented six false Walking steps after confirmation on the diagnostic rise. Four continuous recordings exposed a small walking recall loss.
 
 [W0–W5 box motion reliability](SEMANTIC_W.md) compares jump suppression, torso evidence, history decay and standing confirmation. W4 reduced early Walking errors on event 15 without delaying direct departures. Post-confirmation reversals remain.

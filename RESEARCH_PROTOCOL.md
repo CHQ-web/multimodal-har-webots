@@ -148,3 +148,7 @@ Reproduce V5 before changing displacement inputs. Use only observations inside e
 ## X0–X5 post-confirmation stability
 
 Anchor relapse counts to W4's original confirmation time. Require three consecutive unmodified Standing outputs before any hold. Compare fixed and adaptive release with and without the history reliability condition. Measure genuine departures, pose outages and stable controls. Keep continuous recordings separate from overlapping event clips. Report the torso condition as a post-hoc check. See [X results](SEMANTIC_X.md).
+
+## Cross-person and cross-scene stability
+
+Freeze W4, X3, X5 and the exploratory torso guard before external replay. Separate the design subject and the recording used to review false holds. Use one new XRF55 take per available development subject, and visually check MSR rises and genuine walking intervals. Compare the same five seeds with clean input and eight missing pose steps around the upright boundary. Report full 32-step and shorter 20-step follow-up separately, with a one-source-frame timing sensitivity check. Count people, events and seed repetitions separately. Keep losses on real Walking and missed confirmations visible. See [cross-scene results](CROSS_RISE.md).

@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Standing holds across people and rooms
+
+Added [cross-person and cross-scene validation](CROSS_RISE.md) with five frozen seeds, separate design and review subjects, 39 external RGB clips, paired missing-pose trials and genuine walking controls. None of the three holds changed a prediction on external rises. The stricter torso condition avoided six lost Walking votes on a previously reviewed SAFER recording. Retained W4.
+
 ## 2026-12-30 — Standing stability after confirmation
 
 Added [X0–X5](SEMANTIC_X.md) with paired W4 replay, four continuous P4 recordings and a separate exploratory check of torso ascent. X3 and X5 had identical decisions on labelled frames. The deployed model remains unchanged.
