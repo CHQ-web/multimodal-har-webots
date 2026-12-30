@@ -137,4 +137,6 @@ Freeze T4 and reconsider only Sitting outputs. Train release and direction heads
 
 ## V0–V5 rise completion
 
+For the [event 15 follow-up](EVENT15_DIAGNOSIS.md), verify original timestamps, tracking boxes and joint masks before replay. Compare K3-only input changes with full-pipeline changes. Keep annotation-relative timing separate from sample-relative timing. Boundary-dependent masking is offline attribution only.
+
 Match U2 on every replay before comparing five causal variants. Count a success only if there was no Standing in the available 1–6 pre-boundary steps and the third consecutive correct Standing occurs within 300 ms. Keep every trial in the denominator. Count Walking in the first eight post-boundary steps separately from the earlier getting-up controls. Check direct departures into walking, paired reversals, pose interruptions, stable clips and frozen T4 decisions. Report paired changes by event because seeds reuse the same recordings. See [V results](SEMANTIC_V.md).

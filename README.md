@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Event 15 diagnostic](EVENT15_DIAGNOSIS.md) traces the remaining V5 Walking errors through the tracker, RTMO, K3 and downstream votes. The local frame viewer is generated from the original validation data.
+
 [V0–V5 rise completion](SEMANTIC_V.md) tests whether a rise is confirmed within 300 ms without an earlier Standing prediction. V5 reached 25/30 on both clean and interrupted replays. The gain over U2 on clean data comes from two of six events.
 
 [U0–U5 sit-to-stand response](SEMANTIC_U.md) compares five causal release policies against T4, with event-level 300 ms checks, premature predictions, stable controls and short pose outages.

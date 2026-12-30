@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Event 15 attribution
+
+Replayed the [remaining V5 error](EVENT15_DIAGNOSIS.md) under 65 conditions. Four pre-rise vertical box jumps contributed to the error. Bilateral gait was unavailable, and N5 suppressed a short Standing correction. No change to the model or annotations.
+
 ## 2026-12-30 — Rise completion and stability
 
 Added [V0–V5](SEMANTIC_V.md) with paired event checks, hysteresis, bilateral motion and adaptive pose recovery. V5 reduced early Walking predictions from 58 to 33 of 240 post-boundary steps. Direct departures into walking took 40 ms longer on average in clean video. All 755 Semantic2D outputs matched T4. No deployment change.
