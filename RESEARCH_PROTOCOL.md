@@ -144,3 +144,7 @@ Match U2 on every replay before comparing five causal variants. Count a success 
 ## W0–W5 box motion reliability
 
 Reproduce V5 before changing displacement inputs. Use only observations inside each trailing window and preserve routing, pose masks and independent radar evidence. Compare jump removal, torso agreement, confidence weighting, decay and a final decision check. Pair all seeds by event, distinguish annotation and sample clocks, and count premature predictions, reversals, late departures, stable walking and pose outages. Event 15 informed the design and remains a diagnostic case. See [W results](SEMANTIC_W.md).
+
+## X0–X5 post-confirmation stability
+
+Anchor relapse counts to W4's original confirmation time. Require three consecutive unmodified Standing outputs before any hold. Compare fixed and adaptive release with and without the history reliability condition. Measure genuine departures, pose outages and stable controls. Keep continuous recordings separate from overlapping event clips. Report the torso condition as a post-hoc check. See [X results](SEMANTIC_X.md).

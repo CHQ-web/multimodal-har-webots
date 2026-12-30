@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Standing stability after confirmation
+
+Added [X0–X5](SEMANTIC_X.md) with paired W4 replay, four continuous P4 recordings and a separate exploratory check of torso ascent. X3 and X5 had identical decisions on labelled frames. The deployed model remains unchanged.
+
 ## 2026-12-30 — Motion reliability and displacement history
 
 Added [W0–W5](SEMANTIC_W.md) with two verified replays of the frozen V5 cohort. W4 reduced early Walking decisions on the diagnostic rise from 33 to 15 of 40 clean steps. W5 preceded the standing annotation in every seed. The report includes both annotation and first-sample clocks.

@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[X0–X5 post-confirmation stability](SEMANTIC_X.md) compares fixed and motion-adaptive standing holds. X3 and X5 prevented six false Walking steps after confirmation on the diagnostic rise. Four continuous recordings exposed a small walking recall loss.
+
 [W0–W5 box motion reliability](SEMANTIC_W.md) compares jump suppression, torso evidence, history decay and standing confirmation. W4 reduced early Walking errors on event 15 without delaying direct departures. Post-confirmation reversals remain.
 
 [Event 15 diagnostic](EVENT15_DIAGNOSIS.md) traces the remaining V5 Walking errors through the tracker, RTMO, K3 and downstream votes. The local frame viewer is generated from the original validation data.
