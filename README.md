@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[V0–V5 rise completion](SEMANTIC_V.md) tests whether a rise is confirmed within 300 ms without an earlier Standing prediction. V5 reached 25/30 on both clean and interrupted replays. The gain over U2 on clean data comes from two of six events.
+
 [U0–U5 sit-to-stand response](SEMANTIC_U.md) compares five causal release policies against T4, with event-level 300 ms checks, premature predictions, stable controls and short pose outages.
 
 [T0–T5 hierarchical recognition and gait reliability](SEMANTIC_T.md) separates Sitting protection, a learned posture split, and adaptive gait and radar weights. T4 has the best development Macro-F1. T2 preserves the baseline rise confirmation time.

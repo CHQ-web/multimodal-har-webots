@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Rise completion and stability
+
+Added [V0–V5](SEMANTIC_V.md) with paired event checks, hysteresis, bilateral motion and adaptive pose recovery. V5 reduced early Walking predictions from 58 to 33 of 240 post-boundary steps. Direct departures into walking took 40 ms longer on average in clean video. All 755 Semantic2D outputs matched T4. No deployment change.
+
 ## 2026-12-30 — Sit-to-stand response
 
 Added [U0–U5](SEMANTIC_U.md) using 40 training rises and 5863 stable SAFER windows. The knee-extension policy kept all 755 Semantic2D decisions and reduced mean rise confirmation to 180 ms. Only 16 of 30 clean replays met the 300 ms deadline without an observed early Standing prediction. The deployment remains unchanged.

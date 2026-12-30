@@ -134,3 +134,7 @@ Reproduce S0, S3 and the restricted correction policy on the same windows. Train
 ## U0–U5 sit-to-stand release
 
 Freeze T4 and reconsider only Sitting outputs. Train release and direction heads on subject-disjoint SAFER training data. Compare hip velocity, knee extension, torso and box-height changes, joint features and adaptive release. Count confirmation from the first Standing label through the third consecutive correct step. Report the mean, per-event latency, 300 ms attainment, early Standing, post-confirmation reversals and short pose outages separately. Verify Sitting retention and walking versus standing on the same Semantic2D development windows. See [U results](SEMANTIC_U.md).
+
+## V0–V5 rise completion
+
+Match U2 on every replay before comparing five causal variants. Count a success only if there was no Standing in the available 1–6 pre-boundary steps and the third consecutive correct Standing occurs within 300 ms. Keep every trial in the denominator. Count Walking in the first eight post-boundary steps separately from the earlier getting-up controls. Check direct departures into walking, paired reversals, pose interruptions, stable clips and frozen T4 decisions. Report paired changes by event because seeds reuse the same recordings. See [V results](SEMANTIC_V.md).
