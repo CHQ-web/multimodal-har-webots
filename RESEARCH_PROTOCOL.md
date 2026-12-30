@@ -130,3 +130,7 @@ Keep M10, the five K3 seeds and P4 routes fixed. Compare smoothing, local backgr
 ## T0–T5 hierarchical recognition and gait gating
 
 Reproduce S0, S3 and the restricted correction policy on the same windows. Train the Sitting branch on lobby training tracks alone. Use leave-one-track-out cue correctness for gate supervision. Compare the learned gait weight with both 0.5 and the training mean, then adjust the existing radar term separately. Distinguish corrected swaps from wrong Sitting decisions. Report early post-rise labels, paired resampling by scene and track, and both confirmation and computational latency. Keep the independent test split unused. See [T results](SEMANTIC_T.md).
+
+## U0–U5 sit-to-stand release
+
+Freeze T4 and reconsider only Sitting outputs. Train release and direction heads on subject-disjoint SAFER training data. Compare hip velocity, knee extension, torso and box-height changes, joint features and adaptive release. Count confirmation from the first Standing label through the third consecutive correct step. Report the mean, per-event latency, 300 ms attainment, early Standing, post-confirmation reversals and short pose outages separately. Verify Sitting retention and walking versus standing on the same Semantic2D development windows. See [U results](SEMANTIC_U.md).

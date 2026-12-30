@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Sit-to-stand response
+
+Added [U0–U5](SEMANTIC_U.md) using 40 training rises and 5863 stable SAFER windows. The knee-extension policy kept all 755 Semantic2D decisions and reduced mean rise confirmation to 180 ms. Only 16 of 30 clean replays met the 300 ms deadline without an observed early Standing prediction. The deployment remains unchanged.
+
 ## 2026-12-30 — Hierarchical action decisions and gait reliability
 
 Added [T0–T5](SEMANTIC_T.md), a constant-weight control, paired track resampling and a post-rise audit. The learned posture split recovered Sitting decisions but delayed stand-up confirmation. Gait gating improved over the fixed hierarchical rule on only one window. The original deployment is unchanged.

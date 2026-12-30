@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[U0–U5 sit-to-stand response](SEMANTIC_U.md) compares five causal release policies against T4, with event-level 300 ms checks, premature predictions, stable controls and short pose outages.
+
 [T0–T5 hierarchical recognition and gait reliability](SEMANTIC_T.md) separates Sitting protection, a learned posture split, and adaptive gait and radar weights. T4 has the best development Macro-F1. T2 preserves the baseline rise confirmation time.
 
 [S0–S5 gait and motion reliability](SEMANTIC_S.md) compares causal joint smoothing, background compensation, bilateral gait evidence and world-frame LiDAR displacement. A separate exploratory check limits gait corrections to Walking and Standing.
