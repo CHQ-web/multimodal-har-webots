@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-30 — Motion reliability and displacement history
+
+Added [W0–W5](SEMANTIC_W.md) with two verified replays of the frozen V5 cohort. W4 reduced early Walking decisions on the diagnostic rise from 33 to 15 of 40 clean steps. W5 preceded the standing annotation in every seed. The report includes both annotation and first-sample clocks.
+
 ## 2026-12-30 — Event 15 attribution
 
 Replayed the [remaining V5 error](EVENT15_DIAGNOSIS.md) under 65 conditions. Four pre-rise vertical box jumps contributed to the error. Bilateral gait was unavailable, and N5 suppressed a short Standing correction. No change to the model or annotations.
