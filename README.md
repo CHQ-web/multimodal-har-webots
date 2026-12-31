@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[AA0–AA5 gait continuity](SEMANTIC_AA.md) compares a relaxed sampling gap, segmented gait estimation, and three ways to retain prior gait evidence. The paired evaluation separates known recovery errors from complete rises and genuine walking onsets.
+
 [Z0–Z5 joint memory](SEMANTIC_Z.md) tracks the raw classifier and later decisions through pose recovery. Resetting J3 history did not consistently reduce relapses. A paired diagnostic isolated lost gait evidence at the 240 ms gap limit. The baseline remains unchanged.
 
 [Y0–Y5 pose recovery](SEMANTIC_Y.md) measures the cost of protecting Standing for two steps after pose recovery. Y1 reduced relapses on two external development sets but delayed genuine departures. W4 remains the baseline.

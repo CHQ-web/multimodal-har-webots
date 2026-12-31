@@ -160,3 +160,7 @@ Compare frozen W4 with a two-step standing hold on observed pose return, confide
 ## Z0–Z5 joint memory and temporal classification
 
 Keep the trained J3 weights, tracking inputs, motion gate and downstream heads fixed. Compare original retention, unit retention, no carried joints, hard removal of gap contributions, adaptive attenuation and a selective override. Align by the original confirmation and also inspect each arm's own confirmation. Report initial classification, intermediate decisions, real walking losses and response costs. Keep post-hoc checks on selected errors separate from the main experiment. See [Z results](SEMANTIC_Z.md).
+
+## AA0–AA5 gait continuity
+
+Change only the gait term in T4. Compare 240 and 480 ms gap limits, the latest qualifying continuous segment, a four-step hold, adaptive decay and a motion veto. Keep the original source clock and deduplicate observations. Score all available development rises with a common confirmation point and each arm's own confirmation. Measure true walking recall and time to depart separately. Report the 47 selected Z errors as a diagnostic subset and show both shorter and longer gaps. See [AA results](SEMANTIC_AA.md).

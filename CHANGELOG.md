@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-31 — Gait evidence after interrupted observations
+
+Added [AA0–AA5](SEMANTIC_AA.md) with frozen upstream predictions and paired walking checks. All five interventions corrected the 47 previously selected errors. Relaxing the gap limit to 480 ms reduced eight-step outage relapses on both external cohorts, but delayed 23 of 120 SAFER departure replays. The baseline remains unchanged.
+
 ## 2026-12-31 — Temporal reliability at pose recovery
 
 Added [Z0–Z5](SEMANTIC_Z.md), five-seed interventions on frozen joint memory, stage-level scores and an outcome-selected diagnostic. The original branch reproduced 1,610 event traces and 280 control rows. Resetting history did not consistently preserve both standing stability and walking response. No deployment change.
