@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-31 — Recovery reliability and true walking
+
+Added [Y0–Y5](SEMANTIC_Y.md) with frozen W4 replay, joint confidence and pose change checks, a motion override and separate walking controls. After eight missing pose steps, Y1 reduced relapse counts from 32 to 13 on XRF55 and from 19 to 14 on MSR. It delayed 13 of 120 SAFER departure replays. No deployment change.
+
 ## 2026-12-30 — Standing holds across people and rooms
 
 Added [cross-person and cross-scene validation](CROSS_RISE.md) with five frozen seeds, separate design and review subjects, 39 external RGB clips, paired missing-pose trials and genuine walking controls. None of the three holds changed a prediction on external rises. The stricter torso condition avoided six lost Walking votes on a previously reviewed SAFER recording. Retained W4.

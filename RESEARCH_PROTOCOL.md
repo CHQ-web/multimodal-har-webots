@@ -152,3 +152,7 @@ Anchor relapse counts to W4's original confirmation time. Require three consecut
 ## Cross-person and cross-scene stability
 
 Freeze W4, X3, X5 and the exploratory torso guard before external replay. Separate the design subject and the recording used to review false holds. Use one new XRF55 take per available development subject, and visually check MSR rises and genuine walking intervals. Compare the same five seeds with clean input and eight missing pose steps around the upright boundary. Report full 32-step and shorter 20-step follow-up separately, with a one-source-frame timing sensitivity check. Count people, events and seed repetitions separately. Keep losses on real Walking and missed confirmations visible. See [cross-scene results](CROSS_RISE.md).
+
+## Y0–Y5 recovery reliability
+
+Compare frozen W4 with a two-step standing hold on observed pose return, confidence alone, normalized geometry change alone, either signal and a directional displacement override. Protect only after three raw standing votes on a continuous track. Score the same W4 follow-up and report early votes, timing and genuine walking losses. Use eight missing steps as the primary development perturbation and four and twelve as external sensitivity checks. Report clean streams separately. See [Y results](SEMANTIC_Y.md).
