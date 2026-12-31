@@ -156,3 +156,7 @@ Freeze W4, X3, X5 and the exploratory torso guard before external replay. Separa
 ## Y0–Y5 recovery reliability
 
 Compare frozen W4 with a two-step standing hold on observed pose return, confidence alone, normalized geometry change alone, either signal and a directional displacement override. Protect only after three raw standing votes on a continuous track. Score the same W4 follow-up and report early votes, timing and genuine walking losses. Use eight missing steps as the primary development perturbation and four and twelve as external sensitivity checks. Report clean streams separately. See [Y results](SEMANTIC_Y.md).
+
+## Z0–Z5 joint memory and temporal classification
+
+Keep the trained J3 weights, tracking inputs, motion gate and downstream heads fixed. Compare original retention, unit retention, no carried joints, hard removal of gap contributions, adaptive attenuation and a selective override. Align by the original confirmation and also inspect each arm's own confirmation. Report initial classification, intermediate decisions, real walking losses and response costs. Keep post-hoc checks on selected errors separate from the main experiment. See [Z results](SEMANTIC_Z.md).

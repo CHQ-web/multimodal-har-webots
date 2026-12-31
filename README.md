@@ -1,5 +1,7 @@
 # Simulation-Based Identity-Consistent Human Activity Recognition
 
+[Z0–Z5 joint memory](SEMANTIC_Z.md) tracks the raw classifier and later decisions through pose recovery. Resetting J3 history did not consistently reduce relapses. A paired diagnostic isolated lost gait evidence at the 240 ms gap limit. The baseline remains unchanged.
+
 [Y0–Y5 pose recovery](SEMANTIC_Y.md) measures the cost of protecting Standing for two steps after pose recovery. Y1 reduced relapses on two external development sets but delayed genuine departures. W4 remains the baseline.
 
 [Cross-person and cross-scene replay](CROSS_RISE.md) checks W4, X3, X5 and torso-constrained X5+ on SAFER, XRF55 and MSR Daily Activity 3D. It separates the design case from new rises and pairs every seed with the same input and follow-up.

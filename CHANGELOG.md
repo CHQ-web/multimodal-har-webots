@@ -1,5 +1,9 @@
 # Research development log
 
+## 2026-12-31 — Temporal reliability at pose recovery
+
+Added [Z0–Z5](SEMANTIC_Z.md), five-seed interventions on frozen joint memory, stage-level scores and an outcome-selected diagnostic. The original branch reproduced 1,610 event traces and 280 control rows. Resetting history did not consistently preserve both standing stability and walking response. No deployment change.
+
 ## 2026-12-31 — Recovery reliability and true walking
 
 Added [Y0–Y5](SEMANTIC_Y.md) with frozen W4 replay, joint confidence and pose change checks, a motion override and separate walking controls. After eight missing pose steps, Y1 reduced relapse counts from 32 to 13 on XRF55 and from 19 to 14 on MSR. It delayed 13 of 120 SAFER departure replays. No deployment change.
